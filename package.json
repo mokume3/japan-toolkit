@@ -142,8 +142,8 @@
     "release": "pnpm run lint:package && changeset publish"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
-    "@changesets/cli": "3.1.0",
+    "@arethetypeswrong/cli": "0.18.6",
+    "@changesets/cli": "3.2.0",
     "@size-limit/preset-small-lib": "^14.3.0",
     "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "^5.1.2",
@@ -151,19 +151,19 @@
     "cspell": "10.7.0",
     "encoding-japanese": "2.5.0",
     "esbuild": "^0.28.2",
-    "lefthook": "2.3.2",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0",
-    "playwright": "^1.65.2",
+    "lefthook": "2.3.3",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "playwright": "^1.66.0",
     "publint": "0.3.25",
     "size-limit": "^14.3.0",
-    "tsdown": "^0.23.9",
-    "tsrs": "7.1.0-rc.3",
-    "tsx": "^4.23.15",
+    "tsdown": "^0.23.10",
+    "tsrs": "7.1.0-rc.5",
+    "tsx": "^4.23.16",
     "vitest": "^5.1.2"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },
-  "packageManager": "pnpm@12.28.0"
+  "packageManager": "pnpm@12.29.0"
 }
