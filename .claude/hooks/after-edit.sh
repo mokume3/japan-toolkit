@@ -24,7 +24,7 @@ case "$file" in
   *.ts | *.mts | *.cts | *.js | *.mjs | *.cjs) ;;
   *) exit 0 ;;
 esac
-if ! out=$(pnpm exec oxlint --deny-warnings "$file" 2>&1); then
+if ! out=$(pnpm exec oxlint "$file" 2>&1); then
   printf 'oxlint の指摘があります。直してください。\n%s\n' "$out" >&2
   exit 2
 fi

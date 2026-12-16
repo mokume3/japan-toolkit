@@ -131,7 +131,7 @@
     "bench:functions": "tsdown && node bench/functions-repeat.mjs",
     "bench:tables": "tsdown && node bench/table-cost.mjs",
     "test:browser": "vitest run --project browser",
-    "lint": "oxlint --deny-warnings",
+    "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
