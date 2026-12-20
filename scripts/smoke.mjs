@@ -2,21 +2,21 @@
 // パッケージ名（自己参照）で、package.json の exports を通して読み込む
 import { fileURLToPath } from 'node:url';
 import E from 'encoding-japanese';
-import * as all from 'moji-toolkit';
-import { isJisx0208 } from 'moji-toolkit/charset';
-import { isJisx0208 as isJisx0208Direct } from 'moji-toolkit/charset/isJisx0208';
-import { sjisToUtf8 } from 'moji-toolkit/convert';
-import { sjisToUtf8 as sjisToUtf8Direct } from 'moji-toolkit/convert/sjisToUtf8';
-import { isSjis } from 'moji-toolkit/detect';
-import { detect } from 'moji-toolkit/detect/detect';
-import { decodeJis, encodeEucjp } from 'moji-toolkit/encoding';
-import { decodeSjis } from 'moji-toolkit/encoding/decodeSjis';
-import { encodeSjis } from 'moji-toolkit/encoding/encodeSjis';
-import { toHiraganaCase } from 'moji-toolkit/kana';
-import { toHiraganaCase as toHiraganaCaseDirect } from 'moji-toolkit/kana/toHiraganaCase';
-import { installTables } from 'moji-toolkit/tables';
-import { base64Encode } from 'moji-toolkit/text';
-import { base64Encode as base64EncodeDirect } from 'moji-toolkit/text/base64Encode';
+import * as all from 'japan-toolkit';
+import { isJisx0208 } from 'japan-toolkit/charset';
+import { isJisx0208 as isJisx0208Direct } from 'japan-toolkit/charset/isJisx0208';
+import { sjisToUtf8 } from 'japan-toolkit/convert';
+import { sjisToUtf8 as sjisToUtf8Direct } from 'japan-toolkit/convert/sjisToUtf8';
+import { isSjis } from 'japan-toolkit/detect';
+import { detect } from 'japan-toolkit/detect/detect';
+import { decodeJis, encodeEucjp } from 'japan-toolkit/encoding';
+import { decodeSjis } from 'japan-toolkit/encoding/decodeSjis';
+import { encodeSjis } from 'japan-toolkit/encoding/encodeSjis';
+import { toHiraganaCase } from 'japan-toolkit/kana';
+import { toHiraganaCase as toHiraganaCaseDirect } from 'japan-toolkit/kana/toHiraganaCase';
+import { installTables } from 'japan-toolkit/tables';
+import { base64Encode } from 'japan-toolkit/text';
+import { base64Encode as base64EncodeDirect } from 'japan-toolkit/text/base64Encode';
 import runSmoke from './smoke-checks.cjs';
 
 runSmoke({

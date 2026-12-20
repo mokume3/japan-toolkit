@@ -11,7 +11,7 @@ const same = (a, b) => a.length === b.length && Array.from(a).every((v, i) => v 
  * @param {string} p.format - 表示用の読み込み方（`ESM` か `CJS`。どちらも同じ ESM のビルドを読み込む）
  * @param {string} p.self - 呼び出し元のスクリプトのパス（表がない状態の検査を、別のプロセスで動かし直すのに使う）
  * @param {any} p.E - encoding-japanese
- * @param {Record<string, any>} p.all - 全部入りの入口（`moji-toolkit`）
+ * @param {Record<string, any>} p.all - 全部入りの入口（`japan-toolkit`）
  * @param {Record<string, any>} p.fn - 検査する関数（関数ごと・分類ごとの入口から読み込んだもの）
  * @param {[string, unknown, unknown][]} p.sameEntries - [名前, 関数ごとの入口の関数, 分類の入口の関数]
  */
@@ -60,7 +60,7 @@ module.exports = function runSmoke({ format, self, E, all, fn, sameEntries }) {
       if (!(e instanceof all.TableUnavailableError))
         fail('TableUnavailableError is not the same class');
     }
-    // moji-toolkit/tables で登録した表を、関数ごとの入口の関数が使う
+    // japan-toolkit/tables で登録した表を、関数ごとの入口の関数が使う
     fn.installTables();
     check('after installTables without TextDecoder support');
   } else {

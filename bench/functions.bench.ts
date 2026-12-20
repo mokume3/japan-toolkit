@@ -1,4 +1,4 @@
-// moji-toolkit の公開関数を 1 つずつ測る（encoding.js との比較は others.bench.ts・sjis.bench.ts）。
+// japan-toolkit の公開関数を 1 つずつ測る（encoding.js との比較は others.bench.ts・sjis.bench.ts）。
 // 1 回分の結果を JSON で書き出す。何回か走らせて平均するのは functions-repeat.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';

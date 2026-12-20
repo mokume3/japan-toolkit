@@ -1,7 +1,7 @@
 {
-  "name": "moji-toolkit",
+  "name": "japan-toolkit",
   "version": "0.0.0",
-  "description": "JavaScript で日本語を扱うためのユーティリティ関数集。文字コード変換・判定、かな・全角半角変換を encoding.js と同じ出力で、ツリーシェイク可能な関数として提供",
+  "description": "JavaScript で日本に関わるデータを扱うユーティリティ関数集。文字コード変換・判定（encoding.js と同じ出力）、かな・全角半角・ローマ字変換、漢数字、和暦などを、ツリーシェイク可能な関数として提供",
   "keywords": [
     "encoding",
     "encoding-japanese",
@@ -9,25 +9,29 @@
     "hankaku",
     "hiragana",
     "iso-2022-jp",
+    "japan",
     "japanese",
     "jis",
     "kana",
+    "kanji",
     "katakana",
+    "romaji",
     "shift_jis",
     "sjis",
     "tree-shakable",
     "utf-16",
     "utf-8",
+    "wareki",
     "zenkaku"
   ],
-  "homepage": "https://github.com/mokume3/moji-toolkit#readme",
+  "homepage": "https://github.com/mokume3/japan-toolkit#readme",
   "bugs": {
-    "url": "https://github.com/mokume3/moji-toolkit/issues"
+    "url": "https://github.com/mokume3/japan-toolkit/issues"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mokume3/moji-toolkit.git"
+    "url": "git+https://github.com/mokume3/japan-toolkit.git"
   },
   "files": [
     "dist"
