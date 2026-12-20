@@ -1,6 +1,6 @@
 import { afterEach, beforeEach } from 'vitest';
 
-const KEY = Symbol.for('moji-toolkit.tables.v1');
+const KEY = Symbol.for('japan-toolkit.tables.v1');
 
 /**
  * 同梱表の登録を、各テストの前の状態に戻す。

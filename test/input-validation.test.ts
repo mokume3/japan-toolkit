@@ -136,7 +136,7 @@ describe('バイト列入力の検査', () => {
 describe('文字列入力の検査', () => {
   for (const [name, fn] of stringFns) {
     test(`${name} は文字列以外で TypeError`, () => {
-      expect(() => fn(123)).toThrow(/moji-toolkit: expected a string but got number\./);
+      expect(() => fn(123)).toThrow(/japan-toolkit: expected a string but got number\./);
       expect(() => fn(null)).toThrow(/but got null/);
       expect(() => fn(undefined)).toThrow(/but got undefined/);
       expect(() => fn(new Uint8Array(1))).toThrow(TypeError);
@@ -147,7 +147,7 @@ describe('文字列入力の検査', () => {
 describe('数値入力の検査', () => {
   test('numberToKanji は数値以外で TypeError', () => {
     expect(() => numberToKanji('1' as any)).toThrow(
-      /moji-toolkit: expected a number but got string\./,
+      /japan-toolkit: expected a number but got string\./,
     );
     expect(() => numberToKanji(null as any)).toThrow(/but got null/);
     expect(() => numberToKanji(1n as any)).toThrow(TypeError);

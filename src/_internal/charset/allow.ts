@@ -8,7 +8,7 @@ export function allowSet(
   const allow = options?.allow;
   if (allow === undefined) return undefined;
   if (typeof allow !== 'string') {
-    throw new TypeError('moji-toolkit: allow must be a string of characters to accept.');
+    throw new TypeError('japan-toolkit: allow must be a string of characters to accept.');
   }
   if (allow.length === 0) return undefined;
   const set = new Set<number>();

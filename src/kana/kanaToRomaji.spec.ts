@@ -113,7 +113,7 @@ test('kanaToRomaji は不正な入力で TypeError', () => {
   expect(() => kanaToRomaji(1 as never)).toThrow(TypeError);
   expect(() => kanaToRomaji(null as never)).toThrow(TypeError);
   expect(() => kanaToRomaji('あ', { system: 'passport' as never })).toThrow(TypeError);
-  expect(() => kanaToRomaji('あ', { system: 'passport' as never })).toThrow(/^moji-toolkit: /);
+  expect(() => kanaToRomaji('あ', { system: 'passport' as never })).toThrow(/^japan-toolkit: /);
 });
 
 test('kanaToRomaji は長い入力でも、短く切って変えたものをつないだ結果と一致する', () => {

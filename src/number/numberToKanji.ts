@@ -21,16 +21,16 @@ import type { NumberToKanjiOptions } from '../types';
 export function numberToKanji(n: number, options?: NumberToKanjiOptions): string {
   if (typeof n !== 'number') {
     throw new TypeError(
-      'moji-toolkit: expected a number but got ' + (n === null ? 'null' : typeof n) + '.',
+      'japan-toolkit: expected a number but got ' + (n === null ? 'null' : typeof n) + '.',
     );
   }
   const style = options?.style ?? 'unit';
   if (style !== 'unit' && style !== 'positional' && style !== 'daiji') {
-    throw new TypeError('moji-toolkit: style must be "unit", "positional" or "daiji".');
+    throw new TypeError('japan-toolkit: style must be "unit", "positional" or "daiji".');
   }
   if (!Number.isInteger(n) || n < 0 || n > Number.MAX_SAFE_INTEGER) {
     throw new RangeError(
-      'moji-toolkit: expected an integer from 0 to Number.MAX_SAFE_INTEGER but got ' +
+      'japan-toolkit: expected an integer from 0 to Number.MAX_SAFE_INTEGER but got ' +
         String(n) +
         '.',
     );

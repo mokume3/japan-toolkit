@@ -62,5 +62,5 @@ test('control and space', () => {
 
 test('empty string and type check', () => {
   expect(isJisx0208('')).toBe(true);
-  expect(() => isJisx0208(123 as any)).toThrow(/moji-toolkit: expected a string but got number\./);
+  expect(() => isJisx0208(123 as any)).toThrow(/japan-toolkit: expected a string but got number\./);
 });

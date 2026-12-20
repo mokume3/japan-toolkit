@@ -119,7 +119,7 @@ export function kanaToRomaji(str: string, options?: KanaToRomajiOptions): string
   assertString(str);
   const system = options?.system ?? 'hepburn';
   if (system !== 'hepburn' && system !== 'kunrei') {
-    throw new TypeError('moji-toolkit: system must be "hepburn" or "kunrei".');
+    throw new TypeError('japan-toolkit: system must be "hepburn" or "kunrei".');
   }
   const kunrei = system === 'kunrei' ? 1 : 0;
   const len = str.length;
