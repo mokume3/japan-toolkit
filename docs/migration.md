@@ -1,7 +1,7 @@
-# encoding.js から moji-toolkit への移行ガイド
+# encoding.js から japan-toolkit への移行ガイド
 
-moji-toolkit は JavaScript で日本語を扱うためのユーティリティ関数集で、`encoding-japanese`（encoding.js）2.5.0 と同じ出力を返すことを目標にしています。
-このガイドでは、encoding.js の呼び出しごとに moji-toolkit の置き換え先を示します。出力が一致しない場合は「既知の差分」にまとめています。
+japan-toolkit は JavaScript で日本に関わるデータを扱うユーティリティ関数集で、文字コードの変換は `encoding-japanese`（encoding.js）2.5.0 と同じ出力を返すことを目標にしています。
+このガイドでは、encoding.js の呼び出しごとに japan-toolkit の置き換え先を示します。出力が一致しない場合は「既知の差分」にまとめています。
 
 ## 基本方針
 
@@ -15,16 +15,16 @@ moji-toolkit は JavaScript で日本語を扱うためのユーティリティ�
 ```ts
 // encoding.js
 const sjis = Encoding.convert(str, { to: 'SJIS', from: 'UNICODE', type: 'arraybuffer' });
-// moji-toolkit
-import { encodeSjis } from 'moji-toolkit';
+// japan-toolkit
+import { encodeSjis } from 'japan-toolkit';
 const sjis = encodeSjis(str); // Uint8Array
 ```
 
-分類ごとの入口（`moji-toolkit/encoding`）や関数ごとの入口（`moji-toolkit/encoding/encodeSjis`）からも import できます。
+分類ごとの入口（`japan-toolkit/encoding`）や関数ごとの入口（`japan-toolkit/encoding/encodeSjis`）からも import できます。
 
 ## オプション
 
-| encoding.js                                                              | moji-toolkit                                                                                                                            |
+| encoding.js                                                              | japan-toolkit                                                                                                                           |
 | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `fallback: 'html-entity'` / `'html-entity-hex'` / `'ignore'` / `'error'` | 同じ。`encodeSjis` / `encodeEucjp` / `encodeJis` の第 2 引数 `{ fallback }`。未指定は `?`                                               |
 | `bom: true` / `'LE'` / `'BE'`                                            | `encodeUtf16(str, { bom })` のみ有効。解釈は encoding.js と同じ（文字列以外の真値は BE、文字列は先頭が `B`/`b` なら BE、それ以外は LE） |
@@ -36,7 +36,7 @@ const sjis = encodeSjis(str); // Uint8Array
 
 ### UNICODE（string）から
 
-| encoding.js (`from: 'UNICODE'`, `to`) | moji-toolkit                 |
+| encoding.js (`from: 'UNICODE'`, `to`) | japan-toolkit                |
 | ------------------------------------- | ---------------------------- |
 | `SJIS`                                | `encodeSjis(str, options?)`  |
 | `EUCJP`                               | `encodeEucjp(str, options?)` |
@@ -48,7 +48,7 @@ const sjis = encodeSjis(str); // Uint8Array
 
 ### UNICODE（string）へ
 
-| encoding.js (`from`, `to: 'UNICODE'`) | moji-toolkit                                                              |
+| encoding.js (`from`, `to: 'UNICODE'`) | japan-toolkit                                                             |
 | ------------------------------------- | ------------------------------------------------------------------------- |
 | `SJIS`                                | `decodeSjis(bytes)`                                                       |
 | `EUCJP`                               | `decodeEucjp(bytes)`                                                      |
@@ -62,7 +62,7 @@ const sjis = encodeSjis(str); // Uint8Array
 
 テーブルを使わない算術変換で、encoding.js の `SJISToEUCJP` などと同じ結果を返します。
 
-| encoding.js      | moji-toolkit         |
+| encoding.js      | japan-toolkit        |
 | ---------------- | -------------------- |
 | `SJIS` → `EUCJP` | `sjisToEucjp(bytes)` |
 | `SJIS` → `JIS`   | `sjisToJis(bytes)`   |
@@ -75,7 +75,7 @@ const sjis = encodeSjis(str); // Uint8Array
 
 UTF-8 との間は直接変換の関数を使います。UTF-16 系との間は、`decode*` で文字列に戻してから `encode*` で書き出します。
 
-| encoding.js (`from` → `to`)               | moji-toolkit                                                                 |
+| encoding.js (`from` → `to`)               | japan-toolkit                                                                |
 | ----------------------------------------- | ---------------------------------------------------------------------------- |
 | `SJIS` → `UTF8`                           | `sjisToUtf8(bytes)`                                                          |
 | `EUCJP` → `UTF8`                          | `eucjpToUtf8(bytes)`                                                         |
@@ -95,7 +95,7 @@ UTF-8 との間は直接変換の関数を使います。UTF-16 系との間は�
 
 ### Unicode 系同士（バイト列 → バイト列）
 
-| encoding.js (`from` → `to`) | moji-toolkit                       |
+| encoding.js (`from` → `to`) | japan-toolkit                      |
 | --------------------------- | ---------------------------------- |
 | `UTF8` → `UTF16`            | `encodeUtf16(decodeUtf8(bytes))`   |
 | `UTF8` → `UTF16BE`          | `encodeUtf16be(decodeUtf8(bytes))` |
@@ -133,13 +133,13 @@ UTF-8 との間は直接変換の関数を使います。UTF-16 系との間は�
   const str = decode ? decode(bytes) : undefined;
   ```
   `detect` が `UTF32`・`BINARY`・`false` を返した入力は、対応する復号関数がないため、呼び出し側で扱いを決めてください。
-- `UTF32`、`BINARY`、`ASCII` への変換: encoding.js では変換せず入力をそのまま返す組み合わせです。moji-toolkit では何もしないのと同じなので、関数はありません。
-- 変換元と変換先の組み合わせが未対応のとき（`SJIS` → `SJIS` のような同じ文字コード同士、`ASCII` / `BINARY` / `UTF32` を変換元にする場合など）、encoding.js は入力をそのまま返します。moji-toolkit には対応する関数がないので、変換せず入力をそのまま使ってください。位置引数の形 `Encoding.convert(data, to, from)` も、オプション形（`{ to, from }`）と同じ対応表で置き換えられます。
-- 名前の別名（`'CP932'`、`'UTF-8'` など）: moji-toolkit には名前を解釈する入口がないため、関数名で選びます。
+- `UTF32`、`BINARY`、`ASCII` への変換: encoding.js では変換せず入力をそのまま返す組み合わせです。japan-toolkit では何もしないのと同じなので、関数はありません。
+- 変換元と変換先の組み合わせが未対応のとき（`SJIS` → `SJIS` のような同じ文字コード同士、`ASCII` / `BINARY` / `UTF32` を変換元にする場合など）、encoding.js は入力をそのまま返します。japan-toolkit には対応する関数がないので、変換せず入力をそのまま使ってください。位置引数の形 `Encoding.convert(data, to, from)` も、オプション形（`{ to, from }`）と同じ対応表で置き換えられます。
+- 名前の別名（`'CP932'`、`'UTF-8'` など）: japan-toolkit には名前を解釈する入口がないため、関数名で選びます。
 
 ## `Encoding.detect` と判定関数
 
-| encoding.js                                           | moji-toolkit                                                  |
+| encoding.js                                           | japan-toolkit                                                 |
 | ----------------------------------------------------- | ------------------------------------------------------------- |
 | `Encoding.detect(bytes)`                              | `detect(bytes)`                                               |
 | `Encoding.detect(bytes, 'SJIS')` / `['UTF8', 'SJIS']` | `detect(bytes, ['SJIS'])` / `detect(bytes, ['UTF8', 'SJIS'])` |
@@ -150,7 +150,7 @@ UTF-8 との間は直接変換の関数を使います。UTF-16 系との間は�
 
 ## その他の API の置き換え表
 
-| encoding.js                    | moji-toolkit          | 備考                |
+| encoding.js                    | japan-toolkit         | 備考                |
 | ------------------------------ | --------------------- | ------------------- |
 | `Encoding.urlEncode(bytes)`    | `urlEncode(bytes)`    |                     |
 | `Encoding.urlDecode(str)`      | `urlDecode(str)`      | `Uint8Array` を返す |
@@ -178,8 +178,8 @@ UTF-8 との間は直接変換の関数を使います。UTF-16 系との間は�
    - 入力はバイト列（`BytesInput`）だけです。encoding.js の `isUNICODE`（255 を超える値があれば `UNICODE`）はバイト列では成り立たないため、提供しません。
    - 候補に指定できるのは正規名の `'UTF32'`・`'UTF16'`・`'UTF16BE'`・`'UTF16LE'`・`'BINARY'`・`'ASCII'`・`'JIS'`・`'UTF8'`・`'EUCJP'`・`'SJIS'` の配列だけです。
      `'AUTO'`、カンマ区切りの文字列、`'CP932'` のような別名、`'UNICODE'` は使えません。未知の名前は `Undefined encoding: …` を投げます。
-   - moji-toolkit の `detect` は `'UNICODE'` を返しません。文字列を渡すと `TypeError` になります（下記の入力検査を参照）。255 を超える値を含む数値配列は 256 で割った余りにそろえて判定されるため、意味のある結果にはなりません（例: `detect(stringToCode('あい'))` は `[0x42, 0x44]` として扱われ `'ASCII'` を返します）。JS の文字列はすでに Unicode なので、判定する対象がありません。
-3. **`urlDecode` / `base64Decode` は `Uint8Array` を返す。** `base64Decode` の違いは戻り値の型だけで、値は常に 0〜255 です。`urlDecode` では、encoding.js が数値配列に 255 を超える値や `NaN` を入れる入力で結果が一致しません。moji-toolkit の `urlDecode` の扱いは次のとおりです。
+   - japan-toolkit の `detect` は `'UNICODE'` を返しません。文字列を渡すと `TypeError` になります（下記の入力検査を参照）。255 を超える値を含む数値配列は 256 で割った余りにそろえて判定されるため、意味のある結果にはなりません（例: `detect(stringToCode('あい'))` は `[0x42, 0x44]` として扱われ `'ASCII'` を返します）。JS の文字列はすでに Unicode なので、判定する対象がありません。
+3. **`urlDecode` / `base64Decode` は `Uint8Array` を返す。** `base64Decode` の違いは戻り値の型だけで、値は常に 0〜255 です。`urlDecode` では、encoding.js が数値配列に 255 を超える値や `NaN` を入れる入力で結果が一致しません。japan-toolkit の `urlDecode` の扱いは次のとおりです。
    - 255 を超える値になる場合（`%` 以外の非 ASCII 文字を含む入力など）: 256 で割った余りを格納します（`Uint8Array` の通常の代入規則）。
    - `NaN` になる場合（`%zz` のような不正なエスケープ）: `0` になります。
 4. **文字種変換は文字列専用。** encoding.js の `toHankakuCase` などが受け付ける数値配列は渡せません。数値配列を扱っていた場合は、`codeToString` で文字列にしてから呼び、必要なら `stringToCode` で戻します。
@@ -189,7 +189,7 @@ UTF-8 との間は直接変換の関数を使います。UTF-16 系との間は�
 - **文字列・`null` を渡すと `TypeError`。** バイト列を受け取る関数（`BytesInput`）に文字列、`null`、`undefined` を渡すと `TypeError` を投げます（encoding.js は黙って何かを返していました）。文字列は先に `encodeUtf8(str)` や `stringToCode(str)` でバイト列・数値配列にしてください。例外として `detect(null)` / `detect(undefined)` は encoding.js と同じく `false` を返します。文字列を受け取る関数に文字列以外を渡した場合も `TypeError` です。
 - **`error.view` は共有ビューの名前になることがある。** JIS / EUC-JP の失敗では、`'eucjpDecode'` のように共有している変換表の名前が入る場合があります。
 
-- **`urlEncode` に 255 を超える値を含む数値配列を渡した場合。** encoding.js は `encodeURIComponent` に切り替えて文字列として処理します。moji-toolkit は入力のバイトを 256 で割った余りにそろえてから処理します。`Uint8Array` と 0〜255 の値だけの配列では一致します。
+- **`urlEncode` に 255 を超える値を含む数値配列を渡した場合。** encoding.js は `encodeURIComponent` に切り替えて文字列として処理します。japan-toolkit は入力のバイトを 256 で割った余りにそろえてから処理します。`Uint8Array` と 0〜255 の値だけの配列では一致します。
 - **`encodeUtf16be` / `encodeUtf16le` は `bom` オプションを無視する。** encoding.js の `UTF16BE` / `UTF16LE` への変換と同じ振る舞いです。BOM を付けられるのは `encodeUtf16` だけです。
 
 ## テーブルが必要な環境（`installTables`）
@@ -197,17 +197,17 @@ UTF-8 との間は直接変換の関数を使います。UTF-16 系との間は�
 SJIS・EUC-JP・JIS の文字列変換（`encode*` / `decode*`）は、初めて呼ばれたときに変換表を作ります。表は `TextDecoder('shift_jis')` / `TextDecoder('euc-jp')` で全コードをデコードして作り、encoding.js との差分を補正したうえで、チェックサムで検証します。
 Node.js、主要なブラウザ、Bun、Deno など、日本語に対応した `TextDecoder` がある環境では、何もせずに使えます。
 
-`TextDecoder` が日本語に対応していない環境（ICU を含めずにビルドした Node.js、一部の組み込み実行環境など）では、`moji-toolkit/tables` を一度読み込んで登録します。
+`TextDecoder` が日本語に対応していない環境（ICU を含めずにビルドした Node.js、一部の組み込み実行環境など）では、`japan-toolkit/tables` を一度読み込んで登録します。
 
 ```ts
-import { encodeSjis } from 'moji-toolkit';
-import { installTables } from 'moji-toolkit/tables';
+import { encodeSjis } from 'japan-toolkit';
+import { installTables } from 'japan-toolkit/tables';
 
 installTables(); // 変換関数を呼ぶ前に 1 回。2 回目以降は何もしない
 const bytes = encodeSjis('日本語');
 ```
 
-`moji-toolkit/tables` が登録済みなら、そちらの表が使われます。この表は標準の経路で作った表と完全に一致します。
+`japan-toolkit/tables` が登録済みなら、そちらの表が使われます。この表は標準の経路で作った表と完全に一致します。
 `installTables()` は明示的な関数呼び出しで、import しただけでは何も起きません（パッケージは `sideEffects: false` です）。
 
 `sjisToEucjp` などのバイト列同士の変換と、UTF-8 / UTF-16 の関数、`detect`、文字種変換は表を使いません。
@@ -218,7 +218,7 @@ const bytes = encodeSjis('日本語');
 `TextDecoder` で作った表がチェックサムの検証に通らなかった場合も同じです。
 
 ```ts
-import { TableUnavailableError } from 'moji-toolkit';
+import { TableUnavailableError } from 'japan-toolkit';
 
 try {
   encodeSjis('日本語');
@@ -235,4 +235,4 @@ try {
 | `'unsupported'`       | `TextDecoder` が `shift_jis` / `euc-jp` に対応していない                                    |
 | `'checksum-mismatch'` | 表は作れたが、同梱のチェックサムと一致しなかった（実装が encoding.js と違う表を出している） |
 
-どちらの場合も、`moji-toolkit/tables` の `installTables()` を呼べば解決します。
+どちらの場合も、`japan-toolkit/tables` の `installTables()` を呼べば解決します。
