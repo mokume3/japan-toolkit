@@ -7,7 +7,7 @@ export class TableUnavailableError extends Error {
 
   constructor(view: string, reason: TableUnavailableReason) {
     super(
-      `moji-toolkit: conversion table "${view}" is unavailable (${reason}). Call installTables() from "moji-toolkit/tables" once before converting.`,
+      `japan-toolkit: conversion table "${view}" is unavailable (${reason}). Call installTables() from "japan-toolkit/tables" once before converting.`,
     );
     this.name = 'TableUnavailableError';
     this.view = view;

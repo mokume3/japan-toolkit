@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-JavaScript で日本語を扱う関数を集めたライブラリ。文字コードの変換は encoding.js（`encoding-japanese` 2.5.0）と同じ出力を返し、
+JavaScript で日本に関わるデータを扱う関数を集めたライブラリ。文字コードの変換は encoding.js（`encoding-japanese` 2.5.0）と同じ出力を返し、
 関数ごとにツリーシェイクできる。Node.js でもブラウザでも動かす。開発の手順（関数を足す手順・変更記録・リリース）は README の「開発」にある。
 
 ## コードの書き方
@@ -16,7 +16,7 @@ lint で止められる決まりは `.oxlintrc.json` に、整形は `.oxfmtrc.j
 - 配列の添字の結果に `!` を付けない（`noUncheckedIndexedAccess` は無効なので不要）。
 - コードの 16 進リテラルは小文字で書く（`0x3f`）。
 - 省略できるプロパティは `?: T | undefined` と書く（利用者が `exactOptionalPropertyTypes` を有効にしていても undefined を渡せるように）。
-- 公開関数は引数を実行時にも検査し、型が違えば `TypeError` を投げる。メッセージは英語で `moji-toolkit: ` から始める。
+- 公開関数は引数を実行時にも検査し、型が違えば `TypeError` を投げる。メッセージは英語で `japan-toolkit: ` から始める。
 
 ## コメントと文書
 

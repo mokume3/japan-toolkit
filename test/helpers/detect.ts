@@ -18,7 +18,7 @@ export function oracleIs(bytes: Uint8Array, name: string): boolean {
   return E.detect(Array.from(bytes), [name]) === name;
 }
 
-/** encoding.js の detect（候補指定なしなら既定順）。UNICODE は moji-toolkit にないので false に寄せる */
+/** encoding.js の detect（候補指定なしなら既定順）。UNICODE は japan-toolkit にないので false に寄せる */
 export function oracleDetect(bytes: Uint8Array, candidates?: readonly string[]) {
   const r = E.detect(Array.from(bytes), candidates ? [...candidates] : undefined);
   return candidates === undefined && r === 'UNICODE' ? false : r;

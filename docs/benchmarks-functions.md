@@ -1,6 +1,6 @@
 # 関数ごとのベンチマーク
 
-moji-toolkit の公開関数を 1 つずつ測った結果。encoding.js との比較は [benchmarks.md](benchmarks.md) にある。
+japan-toolkit の公開関数を 1 つずつ測った結果。encoding.js との比較は [benchmarks.md](benchmarks.md) にある。
 
 ## 環境
 
@@ -30,7 +30,7 @@ pnpm bench:functions 10  # 回数を変える（この文書の表は 10 回。�
   - `kanjiToNumber`・`numberToKanji`: 0 以上 1 兆未満の 1 万個の数（`numberToKanji` の既定の書き方で書いた漢数字）。
   - `parseWareki`・`toWareki`: 1873-01-01 から 13 日おきの 1 万日（`toWareki` の既定の書き方で書いた和暦）。
 - 表を作る初回コストは、各関数を先に 1 回呼んで測定から除いた（初回コストは [benchmarks.md](benchmarks.md) にある）。
-- moji-toolkit はビルド成果物 `dist/index.mjs` を測る。
+- japan-toolkit はビルド成果物 `dist/index.mjs` を測る。
 - 大きな入力（ローマ字・Base64・パーセントエンコードの文字列、コード単位の配列、漢数字・和暦の 1 万件）は、使うベンチの中で作り、終わったら手放す。
   大きな値が生きたままだと GC の負担が増え、ほかの関数まで遅く出る（SJIS エンコードが 1.6ms から 2.4ms になった）。
 - この文書の表は、1 回ごとに新しいプロセスで 10 回走らせた結果（`pnpm bench:functions 10`）。表の「10 回の平均」は各回の平均時間の平均、「最小〜最大」は 10 回の中の最も速い回と遅い回。

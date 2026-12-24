@@ -50,7 +50,9 @@ test('isJisLevel1 は孤立したサロゲートと制御文字を含めない',
 });
 
 test('isJisLevel1 は引数の型が違えば TypeError を投げる', () => {
-  expect(() => isJisLevel1(123 as any)).toThrow(/moji-toolkit: expected a string but got number\./);
+  expect(() => isJisLevel1(123 as any)).toThrow(
+    /japan-toolkit: expected a string but got number\./,
+  );
   // str が true で終わる場合（空文字列）でも、allow の検査は先に行う
   for (const allow of [1, null, ['山']]) {
     expect(() => isJisLevel1('', { allow } as never)).toThrow(TypeError);

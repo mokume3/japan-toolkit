@@ -15,7 +15,7 @@ import {
 import { TableUnavailableError } from '../src/index';
 
 afterEach(() => {
-  delete (globalThis as any)[Symbol.for('moji-toolkit.tables.v1')];
+  delete (globalThis as any)[Symbol.for('japan-toolkit.tables.v1')];
   vi.unstubAllGlobals();
   vi.resetModules();
 });
@@ -246,14 +246,14 @@ test('2 回目以降は同じインスタンスを返す', async () => {
   }
 });
 
-test('登録先は globalThis の Symbol.for("moji-toolkit.tables.v1") で、登録済みの基底表が優先される', async () => {
+test('登録先は globalThis の Symbol.for("japan-toolkit.tables.v1") で、登録済みの基底表が優先される', async () => {
   const jis0208 = new Uint16Array(11280);
   const jis0212 = new Uint16Array(8836);
   const { setInstalledTables, getInstalledTables } =
     await import('../src/_internal/tables/registry');
   expect(getInstalledTables()).toBeUndefined();
   setInstalledTables({ jis0208, jis0212 });
-  expect((globalThis as any)[Symbol.for('moji-toolkit.tables.v1')]).toEqual({ jis0208, jis0212 });
+  expect((globalThis as any)[Symbol.for('japan-toolkit.tables.v1')]).toEqual({ jis0208, jis0212 });
   const { getJis0208Base } = await import('../src/_internal/tables/base');
   const { getJis0212Base } = await import('../src/_internal/tables/base-0212');
   expect(getJis0208Base()).toBe(jis0208);
@@ -335,6 +335,6 @@ test('TableUnavailableError は公開され、移行先を案内するメッセ�
   expect(e).toBeInstanceOf(Error);
   expect(e.name).toBe('TableUnavailableError');
   expect(e.message).toBe(
-    'moji-toolkit: conversion table "sjisDecode" is unavailable (unsupported). Call installTables() from "moji-toolkit/tables" once before converting.',
+    'japan-toolkit: conversion table "sjisDecode" is unavailable (unsupported). Call installTables() from "japan-toolkit/tables" once before converting.',
   );
 });

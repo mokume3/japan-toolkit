@@ -78,7 +78,7 @@ function test(name: DetectedEncoding, s: DetectState): boolean {
  *
  * 空入力・該当なしは false を返す。null / undefined も encoding.js と同じく false（空入力扱い）。
  * encoding.js は既定順の末尾に UNICODE を持ち、どれにも当たらない入力で 'UNICODE' を返すが、
- * moji-toolkit は UNICODE を提供しないので、その場合は false になる。
+ * japan-toolkit は UNICODE を提供しないので、その場合は false になる。
  *
  * @param bytes - 調べるバイト列（Uint8Array・ArrayBuffer・数値配列）
  * @param candidates - 試す文字コード名を優先順に並べた配列。省略時は UTF32, UTF16, BINARY, ASCII, JIS, UTF8, EUCJP, SJIS の順
@@ -101,7 +101,7 @@ export function detect(
   const list = candidates;
   if (!Array.isArray(candidates)) {
     throw new TypeError(
-      "moji-toolkit: detect candidates must be an array of encoding names such as ['SJIS', 'UTF8'].",
+      "japan-toolkit: detect candidates must be an array of encoding names such as ['SJIS', 'UTF8'].",
     );
   }
   const data = toBytes(bytes);

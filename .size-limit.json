@@ -36,7 +36,7 @@
   },
   { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "19 KB", "gzip": true },
   {
-    "name": "moji-toolkit/tables",
+    "name": "japan-toolkit/tables",
     "path": "dist/tables/index.mjs",
     "import": "*",
     "limit": "29 KB",

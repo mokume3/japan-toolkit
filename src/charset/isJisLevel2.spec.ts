@@ -71,7 +71,7 @@ test('isJisLevel2 は孤立したサロゲートと制御文字を含めない',
 });
 
 test('isJisLevel2 は引数の型が違えば TypeError を投げる', () => {
-  expect(() => isJisLevel2(null as any)).toThrow(/moji-toolkit: expected a string but got null\./);
+  expect(() => isJisLevel2(null as any)).toThrow(/japan-toolkit: expected a string but got null\./);
   for (const allow of [1, null, ['凜']]) {
     expect(() => isJisLevel2('', { allow } as never)).toThrow(TypeError);
     expect(() => isJisLevel2('', { allow, only: true } as never)).toThrow(TypeError);

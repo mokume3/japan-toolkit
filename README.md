@@ -1,6 +1,6 @@
-# moji-toolkit
+# japan-toolkit
 
-JavaScript で日本語を扱うためのユーティリティ関数集です。文字コードの変換・判定、かな・全角半角の変換などを、[encoding.js](https://github.com/polygonplanet/encoding.js)（`encoding-japanese` 2.5.0）と同じ出力で、ツリーシェイク可能な関数として提供します。
+JavaScript で日本に関わるデータを扱うユーティリティ関数集です。文字コードの変換・判定（[encoding.js](https://github.com/polygonplanet/encoding.js)（`encoding-japanese` 2.5.0）と同じ出力）、かな・全角半角・ローマ字の変換、漢数字、和暦などを、ツリーシェイク可能な関数として提供します。
 
 - 変換の向きごとに独立した関数（`encodeSjis`、`decodeEucjp` など）。使った関数だけがバンドルに入ります。
 - encoding.js との出力一致を、全コード空間の全数テストで確認します。テストスイートは Chromium・Firefox・WebKit の実ブラウザと Node 20.19 で CI 実行する構成です。
@@ -10,21 +10,21 @@ JavaScript で日本語を扱うためのユーティリティ関数集です。
 ## インストール
 
 ```sh
-npm install moji-toolkit
+npm install japan-toolkit
 ```
 
 Node.js 20.19 以上（22 系は 22.12 以上）。
 
-ESM だけを提供します。CommonJS からは、Node.js の require(esm) で `require('moji-toolkit')` のまま読み込めます。TypeScript で CommonJS として型を解決する場合は、`module` に `nodenext`（TypeScript 5.8 以上）を指定してください。
+ESM だけを提供します。CommonJS からは、Node.js の require(esm) で `require('japan-toolkit')` のまま読み込めます。TypeScript で CommonJS として型を解決する場合は、`module` に `nodenext`（TypeScript 5.8 以上）を指定してください。
 
 ## 使い方
 
 import は 3 通りで書けます。どれも同じ関数で、使った関数だけがバンドルに入ります。
 
 ```ts
-import { encodeSjis } from 'moji-toolkit'; // 全部入りの入口
-import { encodeSjis } from 'moji-toolkit/encoding'; // 分類ごとの入口
-import { encodeSjis } from 'moji-toolkit/encoding/encodeSjis'; // 関数ごとの入口
+import { encodeSjis } from 'japan-toolkit'; // 全部入りの入口
+import { encodeSjis } from 'japan-toolkit/encoding'; // 分類ごとの入口
+import { encodeSjis } from 'japan-toolkit/encoding/encodeSjis'; // 関数ごとの入口
 ```
 
 分類は `encoding`・`convert`・`detect`・`charset`・`kana`・`number`・`date`・`text` の 8 つです（[関数一覧](#関数一覧)）。
@@ -32,7 +32,7 @@ import { encodeSjis } from 'moji-toolkit/encoding/encodeSjis'; // 関数ごと�
 ### SJIS の CSV を生成する
 
 ```ts
-import { encodeSjis } from 'moji-toolkit';
+import { encodeSjis } from 'japan-toolkit';
 
 const csv = '名前,住所\n山田太郎,東京都千代田区\n';
 const bytes = encodeSjis(csv); // Uint8Array
@@ -44,7 +44,7 @@ SJIS に存在しない文字は既定で `?` になります。`{ fallback: 'ht
 ### SJIS のファイルを読み込む
 
 ```ts
-import { decodeSjis } from 'moji-toolkit';
+import { decodeSjis } from 'japan-toolkit';
 
 const buffer = await file.arrayBuffer(); // File / Blob
 const text = decodeSjis(buffer);
@@ -53,7 +53,7 @@ const text = decodeSjis(buffer);
 ### 文字コードを判定する
 
 ```ts
-import { detect, decodeSjis, decodeUtf8 } from 'moji-toolkit';
+import { detect, decodeSjis, decodeUtf8 } from 'japan-toolkit';
 
 const enc = detect(bytes); // 'UTF8' | 'SJIS' | 'EUCJP' | 'JIS' | ... | false
 const text = enc === 'SJIS' ? decodeSjis(bytes) : decodeUtf8(bytes);
@@ -73,7 +73,7 @@ const text = enc === 'SJIS' ? decodeSjis(bytes) : decodeUtf8(bytes);
 
 ### encoding: 文字列とバイト列の変換
 
-`moji-toolkit/encoding`（例: `moji-toolkit/encoding/encodeSjis`）
+`japan-toolkit/encoding`（例: `japan-toolkit/encoding/encodeSjis`）
 
 | 文字コード                 | 文字列 → バイト列            | バイト列 → 文字列      |
 | -------------------------- | ---------------------------- | ---------------------- |
@@ -89,7 +89,7 @@ const text = enc === 'SJIS' ? decodeSjis(bytes) : decodeUtf8(bytes);
 
 ### convert: バイト列のまま文字コードを変える
 
-`moji-toolkit/convert`（例: `moji-toolkit/convert/sjisToUtf8`）
+`japan-toolkit/convert`（例: `japan-toolkit/convert/sjisToUtf8`）
 
 | 変換元 ＼ 変換先 | Shift_JIS     | EUC-JP        | JIS          | UTF-8         |
 | ---------------- | ------------- | ------------- | ------------ | ------------- |
@@ -102,14 +102,14 @@ UTF-16 どうしの変換には、`utf16ToUtf16be`、`utf16ToUtf16le`、`utf16be
 
 ### detect: 文字コードの判定
 
-`moji-toolkit/detect`（例: `moji-toolkit/detect/detect`）
+`japan-toolkit/detect`（例: `japan-toolkit/detect/detect`）
 
 - `detect(bytes, candidates?)`: 文字コード名（`'SJIS'`、`'UTF8'` など）を返します。どれにも当たらなければ `false` です。`candidates` で、調べる候補と順番を指定できます。
 - `isXxx(bytes)`: バイト列がその文字コードの規則に合えば `true` を返します。`isSjis`・`isEucjp`・`isJis`・`isUtf8`・`isUtf16`・`isUtf16be`・`isUtf16le`・`isUtf32`・`isAscii`・`isBinary` があります。
 
 ### charset: 文字集合の判定
 
-`moji-toolkit/charset`（例: `moji-toolkit/charset/isJisx0208`）
+`japan-toolkit/charset`（例: `japan-toolkit/charset/isJisx0208`）
 
 文字列のすべての文字が、その JIS の文字集合に含まれれば `true` を返します。1 文字でも含まれなければ `false` です。空文字列は `true` です。漢字の水準（第 1 水準・第 2 水準）とかなの種類（ひらがな・カタカナ・半角カタカナ）の判定も、この分類にあります（[漢字の水準](#漢字の水準isjislevel1isjislevel2)・[かなの種類](#かなの種類ishiraganaiskatakanaishankana)）。
 
@@ -128,7 +128,7 @@ UTF-16 どうしの変換には、`utf16ToUtf16be`、`utf16ToUtf16le`、`utf16be
 - JIS X 0208 は、NEC 特殊文字（13 区）、NEC 選定 IBM 拡張文字（89〜92 区）、IBM 拡張文字を含みません。IBM 拡張漢字は JIS X 0208 に含まれません。`﨑` のように JIS X 0213 に含まれるものもありますが（CP932 の IBM 拡張の漢字 360 字のうち、JIS X 0213 に 276 字、JIS X 0212 に 279 字）、`髙` のようにどの集合にも含まれないものもあります（34 字）。
 - `isJisx0213` は、`か゚`（U+304B U+309A）のような 2 つのコードポイントの並び 25 字も、1 文字として判定します（表の字数には含みません）。補助面の文字（`𠀋` など）も判定できます。JIS X 0208 の文字は、すべて JIS X 0213 に含まれます。
 - 孤立したサロゲートや、改行・タブなどの制御文字は、どの集合にも含まれません。
-- `isJisx0208`・`isJisx0212`・`isJisx0213` は、変換関数と同じく、`TextDecoder` が日本語に対応しているか、`moji-toolkit/tables` の `installTables()` を先に呼ぶ必要があります。表を作れないときは `TableUnavailableError` を投げます。
+- `isJisx0208`・`isJisx0212`・`isJisx0213` は、変換関数と同じく、`TextDecoder` が日本語に対応しているか、`japan-toolkit/tables` の `installTables()` を先に呼ぶ必要があります。表を作れないときは `TableUnavailableError` を投げます。
 
 ```ts
 isJisx0208('漢字ひらがな'); // true
@@ -180,7 +180,7 @@ ASCII の範囲の外の形（`¥` `‾` `¢` `£` `¬` など）は、`asciiFor
 
 `asciiForms: true` でも、JIS X 0208 では `"` `'` `-` `~` と空白は `false` のままです（`isJisx0208('03-1234', { asciiForms: true })` は `false`）。JIS X 0213 で `false` のままなのは空白だけです。
 
-オプションの型は `JisCharsetOptions` です（`import type { JisCharsetOptions } from 'moji-toolkit'`）。
+オプションの型は `JisCharsetOptions` です（`import type { JisCharsetOptions } from 'japan-toolkit'`）。
 
 #### 漢字の水準（`isJisLevel1`・`isJisLevel2`）
 
@@ -230,7 +230,7 @@ isHankana('ｶﾞｯｺｳ'); // true
 
 ### kana: かな・ローマ字・全角半角の変換（文字列 → 文字列）
 
-`moji-toolkit/kana`（例: `moji-toolkit/kana/toHiraganaCase`）
+`japan-toolkit/kana`（例: `japan-toolkit/kana/toHiraganaCase`）
 
 | 関数             | 変換                          | 例                               |
 | ---------------- | ----------------------------- | -------------------------------- |
@@ -250,7 +250,7 @@ isHankana('ｶﾞｯｺｳ'); // true
 `romajiToKana(str)` は、ヘボン式・訓令式・IME の書き方（`nn`、`xtu`、`la` など）を、大文字小文字を区別せずに読み、ひらがなにします。`b`・`m`・`p` の前の `m` は「ん」になります（`'shimbun'` → `'しんぶん'`）。カタカナにするには `toKatakanaCase` を続けて呼びます。英字から読んだかなの後の `-` は「ー」になります（`'ra-men'` → `'らーめん'`）。数字の間などの `-` はそのままです。読めない英字とその他の文字はそのままです。
 
 ```ts
-import { kanaToRomaji, romajiToKana } from 'moji-toolkit/kana';
+import { kanaToRomaji, romajiToKana } from 'japan-toolkit/kana';
 
 kanaToRomaji('ふじさん', { system: 'kunrei' }); // 'huzisan'
 romajiToKana('huzisan'); // 'ふじさん'
@@ -260,7 +260,7 @@ romajiToKana('2024-11-30'); // '2024-11-30'
 
 ### number: 漢数字と数値の変換
 
-`moji-toolkit/number`（例: `moji-toolkit/number/kanjiToNumber`）
+`japan-toolkit/number`（例: `japan-toolkit/number/kanjiToNumber`）
 
 | 関数                         | 内容          | 例                                       |
 | ---------------------------- | ------------- | ---------------------------------------- |
@@ -270,7 +270,7 @@ romajiToKana('2024-11-30'); // '2024-11-30'
 `kanjiToNumber` は、単位を使う書き方（「千二百三十四」）と数字を並べる書き方（「二〇二四」）のどちらも読めます。算用数字・全角数字との混ぜ書き（「1万2千」）と大字（「壱萬弐阡」）も読めます。読めない書き方、空文字列、`Number.MAX_SAFE_INTEGER` を超える値は `NaN` を返します。
 
 ```ts
-import { kanjiToNumber, numberToKanji } from 'moji-toolkit/number';
+import { kanjiToNumber, numberToKanji } from 'japan-toolkit/number';
 
 kanjiToNumber('二〇二四'); // 2024
 kanjiToNumber('1万2千'); // 12000
@@ -286,7 +286,7 @@ numberToKanji(12000, { style: 'daiji' }); // '壱萬弐阡'
 
 ### date: 和暦と西暦の変換
 
-`moji-toolkit/date`（例: `moji-toolkit/date/parseWareki`）
+`japan-toolkit/date`（例: `japan-toolkit/date/parseWareki`）
 
 | 関数                       | 内容                | 例                                                                      |
 | -------------------------- | ------------------- | ----------------------------------------------------------------------- |
@@ -296,7 +296,7 @@ numberToKanji(12000, { style: 'daiji' }); // '壱萬弐阡'
 `parseWareki` は、年月日の書き方（「令和6年11月29日」）と、区切りを使う書き方（「R6.11.29」）を読みます。区切りは `.`・`/`・`-` とその全角です。1 つの日付の中では同じ区切りを使います（`R6.11/29` は読めません）。月と日は省けます（年だけの書き方は年月日の形だけ）。元号は漢字（令和）・1 文字（㋿）・略字（`R`。半角・全角、大文字・小文字）のどれでも書けます。数は算用数字・全角数字・漢数字のどれでもよく、年は「元年」と「1年」のどちらも 1 年です。部分の間には空白を入れられます。戻り値は `{ year, month, day }` で、書かれていない月・日は `undefined` です。読めない書き方は `null` を返し、文字列でない値は `TypeError` を投げます。
 
 ```ts
-import { parseWareki, toWareki } from 'moji-toolkit/date';
+import { parseWareki, toWareki } from 'japan-toolkit/date';
 
 parseWareki('令和6年11月29日'); // { year: 2024, month: 11, day: 29 }
 parseWareki('R6.11.29'); // { year: 2024, month: 11, day: 29 }
@@ -327,7 +327,7 @@ toWareki({ year: 2024, month: 11, day: 29 }, { numerals: 'kanji' }); // '令和�
 
 ### text: URL・Base64 とその他
 
-`moji-toolkit/text`（例: `moji-toolkit/text/urlEncode`）
+`japan-toolkit/text`（例: `japan-toolkit/text/urlEncode`）
 
 | 関数                                        | 内容                                       | 例                                                 |
 | ------------------------------------------- | ------------------------------------------ | -------------------------------------------------- |
@@ -335,39 +335,39 @@ toWareki({ year: 2024, month: 11, day: 29 }, { numerals: 'kanji' }); // '令和�
 | `base64Encode(bytes)` / `base64Decode(str)` | バイト列と Base64 文字列の変換             | `base64Encode(encodeUtf8('あ'))` → `'44GC'`        |
 | `stringToCode(str)` / `codeToString(codes)` | 文字列と UTF-16 コード単位の配列の変換     | `stringToCode('あa')` → `[12354, 97]`              |
 
-`TextDecoder` が日本語に対応していない環境向けに、`moji-toolkit/tables` の `installTables()` と、変換表を作れなかったときに投げる `TableUnavailableError` もあります（下記参照）。
+`TextDecoder` が日本語に対応していない環境向けに、`japan-toolkit/tables` の `installTables()` と、変換表を作れなかったときに投げる `TableUnavailableError` もあります（下記参照）。
 
 ## サイズ
 
 その関数だけを import してバンドル・minify・gzip した後の値です（`pnpm size`、size-limit）。
 
-| 用途                                   |   サイズ |   上限 |
-| -------------------------------------- | -------: | -----: |
-| `encodeSjis` だけ                      |  1.63 KB |   3 KB |
-| `encodeSjis`（関数ごとの入口から）     |  1.64 KB |   3 KB |
-| `decodeSjis` だけ                      |  1.38 KB |   2 KB |
-| `detect` だけ                          |  1.50 KB |   2 KB |
-| `isJisx0208` だけ                      |  1.50 KB |   2 KB |
-| `isJisx0213` だけ                      |  4.75 KB |   6 KB |
-| `sjisToUtf8`（関数ごとの入口から）     |  1.67 KB |   3 KB |
-| `isJisLevel2`（関数ごとの入口から）    |  1.33 KB |   2 KB |
-| `isKatakana`（関数ごとの入口から）     |  0.44 KB |   1 KB |
-| `toHankanaCase`（関数ごとの入口から）  |  0.95 KB |   1 KB |
-| `kanaToRomaji`（関数ごとの入口から）   |  2.05 KB | 2.5 KB |
-| `kanjiToNumber`（関数ごとの入口から）  |  0.63 KB |   1 KB |
-| `parseWareki`（関数ごとの入口から）    |  1.40 KB |   2 KB |
-| `base64Encode`（関数ごとの入口から）   |  0.71 KB |   1 KB |
-| 全関数（`moji-toolkit/tables` を除く） | 18.89 KB |  19 KB |
-| `moji-toolkit/tables`                  | 15.53 KB |  29 KB |
+| 用途                                    |   サイズ |   上限 |
+| --------------------------------------- | -------: | -----: |
+| `encodeSjis` だけ                       |  1.63 KB |   3 KB |
+| `encodeSjis`（関数ごとの入口から）      |  1.64 KB |   3 KB |
+| `decodeSjis` だけ                       |  1.38 KB |   2 KB |
+| `detect` だけ                           |  1.50 KB |   2 KB |
+| `isJisx0208` だけ                       |  1.50 KB |   2 KB |
+| `isJisx0213` だけ                       |  4.75 KB |   6 KB |
+| `sjisToUtf8`（関数ごとの入口から）      |  1.67 KB |   3 KB |
+| `isJisLevel2`（関数ごとの入口から）     |  1.33 KB |   2 KB |
+| `isKatakana`（関数ごとの入口から）      |  0.44 KB |   1 KB |
+| `toHankanaCase`（関数ごとの入口から）   |  0.95 KB |   1 KB |
+| `kanaToRomaji`（関数ごとの入口から）    |  2.05 KB | 2.5 KB |
+| `kanjiToNumber`（関数ごとの入口から）   |  0.63 KB |   1 KB |
+| `parseWareki`（関数ごとの入口から）     |  1.40 KB |   2 KB |
+| `base64Encode`（関数ごとの入口から）    |  0.71 KB |   1 KB |
+| 全関数（`japan-toolkit/tables` を除く） | 18.89 KB |  19 KB |
+| `japan-toolkit/tables`                  | 15.53 KB |  29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。
 
 ## `TextDecoder` が日本語に対応していない環境
 
-`moji-toolkit/tables` を一度登録します。
+`japan-toolkit/tables` を一度登録します。
 
 ```ts
-import { installTables } from 'moji-toolkit/tables';
+import { installTables } from 'japan-toolkit/tables';
 installTables();
 ```
 
@@ -413,7 +413,7 @@ pnpm lint:package  # ビルドして publint と arethetypeswrong で公開物�
 npm の認証はトークンを置かず、Trusted Publishing（GitHub の OIDC）で行います。ワークフローを動かす前に、次の準備が要ります。
 
 1. 最初の版だけは手元から公開する（Trusted Publishing は npm 上にパッケージがないと設定できないため）。`pnpm version-packages` で版を上げてコミットし、`npm login` してから `pnpm release` を実行する
-2. npmjs.com のパッケージ設定で、Trusted Publisher に GitHub Actions（リポジトリ `mokume3/moji-toolkit`、ワークフロー `release.yml`）を登録する
+2. npmjs.com のパッケージ設定で、Trusted Publisher に GitHub Actions（リポジトリ `mokume3/japan-toolkit`、ワークフロー `release.yml`）を登録する
 3. GitHub のリポジトリ設定の Actions > General で、「Allow GitHub Actions to create and approve pull requests」を有効にする
 4. リポジトリの変数（Settings > Secrets and variables > Actions > Variables）に `RELEASE_ENABLED` = `true` を足す
 
