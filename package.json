@@ -158,7 +158,7 @@
     "lefthook": "2.3.3",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
-    "playwright": "^1.66.0",
+    "playwright": "^1.66.1",
     "publint": "0.3.25",
     "size-limit": "^14.3.0",
     "tsdown": "^0.23.10",
