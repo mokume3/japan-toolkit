@@ -428,9 +428,9 @@ isInvoiceNumber('T7000012050002'); // true
 | `parseWareki`（関数ごとの入口から）      |  1.40 KB |   2 KB |
 | `base64Encode`（関数ごとの入口から）     |  0.71 KB |   1 KB |
 | `isMyNumber`（関数ごとの入口から）       |  0.21 KB |   1 KB |
-| `formatPostalCode`（関数ごとの入口から） |  0.31 KB |   1 KB |
+| `formatPostalCode`（関数ごとの入口から） |  0.32 KB |   1 KB |
 | `splitPrefecture`（関数ごとの入口から）  |  0.53 KB |   1 KB |
-| 全関数（`japan-toolkit/tables` を除く）  | 20.16 KB |  21 KB |
+| 全関数（`japan-toolkit/tables` を除く）  | 20.17 KB |  21 KB |
 | `japan-toolkit/tables`                   | 15.53 KB |  29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。
