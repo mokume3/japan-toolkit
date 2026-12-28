@@ -20,10 +20,11 @@ let pattern: RegExp | undefined;
  */
 export function formatPostalCode(str: string): string | null {
   assertString(str);
+  // `\s*` を続けて並べると、長い空白で長さの 2 乗の時間がかかる。前後の空白は先に取り、区切りの後の空白は区切りがあるときだけ読む
   pattern ??= new RegExp(
-    `^\\s*〒?\\s*([0-9０-９]{3})\\s*[${HYPHEN_CLASS}ーｰ]?\\s*([0-9０-９]{4})\\s*$`,
+    `^(?:〒\\s*)?([0-9０-９]{3})\\s*(?:[${HYPHEN_CLASS}ーｰ]\\s*)?([0-9０-９]{4})$`,
   );
-  const m = pattern.exec(str);
+  const m = pattern.exec(str.trim());
   if (m === null) return null;
   // 全角数字は、半角数字から 0xfee0 離れている
   return `${m[1]}-${m[2]}`.replace(/[０-９]/g, (c) =>

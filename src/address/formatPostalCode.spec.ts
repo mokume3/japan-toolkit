@@ -43,6 +43,16 @@ test.each([
   expect(formatPostalCode(s)).toBeNull();
 });
 
+test('formatPostalCode は長い空白を含む読めない入力でも遅くならない', () => {
+  // 空白の読み方があいまいな正規表現だと、長さの 2 乗で遅くなる（この長さで数秒以上）
+  const spaces = ' '.repeat(50_000);
+  const started = performance.now();
+  for (const s of [spaces, `${spaces}x`, `〒${spaces}x`, `123${spaces}x`, `123-${spaces}x`]) {
+    expect(formatPostalCode(s)).toBeNull();
+  }
+  expect(performance.now() - started).toBeLessThan(500);
+});
+
 test.each([1234567, null, undefined])(
   'formatPostalCode は文字列でない %j で TypeError を投げる',
   (v) => {
