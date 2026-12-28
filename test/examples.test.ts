@@ -14,6 +14,7 @@ const categories = [
   'number',
   'date',
   'id',
+  'address',
   'text',
 ];
 

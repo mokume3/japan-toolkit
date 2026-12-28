@@ -17,6 +17,7 @@ export * from './kana/index';
 export * from './number/index';
 export * from './date/index';
 export * from './id/index';
+export * from './address/index';
 export * from './charset/index';
 export * from './encoding/index';
 export * from './detect/index';

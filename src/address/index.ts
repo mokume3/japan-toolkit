@@ -1,0 +1,1 @@
+export { formatPostalCode } from './formatPostalCode';
