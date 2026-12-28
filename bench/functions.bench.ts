@@ -99,6 +99,25 @@ const dates = lazy(() =>
   }),
 );
 const warekiStrings = lazy(() => dates().map((d) => M.toWareki(d)));
+/** 検査用数字を 0〜9 から探して付ける（番号を作る関数は公開していないため） */
+function checkDigit(isValid: (digit: string) => boolean): string {
+  let d = 0;
+  while (!isValid(String(d))) d++;
+  return String(d);
+}
+const myNumbers = lazy(() =>
+  numbers().map((n) => {
+    const base = String(n).padStart(12, '0').slice(1);
+    return base + checkDigit((d) => M.isMyNumber(base + d));
+  }),
+);
+const corporateNumbers = lazy(() =>
+  numbers().map((n) => {
+    const base = String(n).padStart(12, '0');
+    return checkDigit((d) => M.isCorporateNumber(d + base)) + base;
+  }),
+);
+const invoiceNumbers = lazy(() => corporateNumbers().map((s) => `T${s}`));
 
 // 表の構築（初回コスト）を測定から除くため、先に 1 回ずつ呼ぶ
 M.decodeSjis(sjis);
@@ -207,6 +226,24 @@ const groups: [string, Case[]][] = [
     [
       ['parseWareki', '和暦 1 万件', () => warekiStrings().map(M.parseWareki), true],
       ['toWareki', '年月日 1 万件', () => dates().map((d) => M.toWareki(d)), true],
+    ],
+  ],
+  [
+    'id',
+    [
+      ['isMyNumber', '番号 1 万件', () => myNumbers().every((s) => M.isMyNumber(s)), true],
+      [
+        'isCorporateNumber',
+        '番号 1 万件',
+        () => corporateNumbers().every((s) => M.isCorporateNumber(s)),
+        true,
+      ],
+      [
+        'isInvoiceNumber',
+        '番号 1 万件',
+        () => invoiceNumbers().every((s) => M.isInvoiceNumber(s)),
+        true,
+      ],
     ],
   ],
   [

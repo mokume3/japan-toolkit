@@ -3,7 +3,7 @@ import { isInvoiceNumber } from './isInvoiceNumber';
 
 test.each([
   'T7000012050002',
-  'T1234567890123', // 法人番号の算式には合わない番号。個人事業者の番号の決まりは公表されていない
+  'T1234567890123', // 法人番号の算式には合わない番号。個人事業者の番号に検査用数字があるとは、国税庁の説明に書かれていない
 ])('isInvoiceNumber は %s を true にする', (s) => {
   expect(isInvoiceNumber(s)).toBe(true);
 });

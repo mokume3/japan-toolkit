@@ -34,7 +34,7 @@
     "limit": "6 KB",
     "gzip": true
   },
-  { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "19 KB", "gzip": true },
+  { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "20 KB", "gzip": true },
   {
     "name": "japan-toolkit/tables",
     "path": "dist/tables/index.mjs",
@@ -117,6 +117,13 @@
     "path": "dist/date/parseWareki.mjs",
     "import": "{ parseWareki }",
     "limit": "2 KB",
+    "gzip": true
+  },
+  {
+    "name": "isMyNumber (deep import)",
+    "path": "dist/id/isMyNumber.mjs",
+    "import": "{ isMyNumber }",
+    "limit": "1 KB",
     "gzip": true
   }
 ]
