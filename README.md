@@ -1,6 +1,6 @@
 # japan-toolkit
 
-JavaScript で日本に関わるデータを扱うユーティリティ関数集です。文字コードの変換・判定（[encoding.js](https://github.com/polygonplanet/encoding.js)（`encoding-japanese` 2.5.0）と同じ出力）、かな・全角半角・ローマ字の変換、漢数字、和暦、マイナンバーなどの番号の検査を、ツリーシェイク可能な関数として提供します。
+JavaScript で日本に関わるデータを扱うユーティリティ関数集です。文字コードの変換・判定（[encoding.js](https://github.com/polygonplanet/encoding.js)（`encoding-japanese` 2.5.0）と同じ出力）、かな・全角半角・ローマ字の変換、漢数字、和暦、マイナンバーなどの番号の検査、郵便番号や都道府県の扱いを、ツリーシェイク可能な関数として提供します。
 
 - 変換の向きごとに独立した関数（`encodeSjis`、`decodeEucjp` など）。使った関数だけがバンドルに入ります。
 - encoding.js との出力一致を、全コード空間の全数テストで確認します。テストスイートは Chromium・Firefox・WebKit の実ブラウザと Node 20.19 で CI 実行する構成です。
@@ -27,7 +27,7 @@ import { encodeSjis } from 'japan-toolkit/encoding'; // 分類ごとの入口
 import { encodeSjis } from 'japan-toolkit/encoding/encodeSjis'; // 関数ごとの入口
 ```
 
-分類は `encoding`・`convert`・`detect`・`charset`・`kana`・`number`・`date`・`id`・`text` の 9 つです（[関数一覧](#関数一覧)）。
+分類は `encoding`・`convert`・`detect`・`charset`・`kana`・`number`・`date`・`id`・`address`・`text` の 10 個です（[関数一覧](#関数一覧)）。
 
 ### SJIS の CSV を生成する
 
@@ -86,6 +86,19 @@ const text = enc === 'SJIS' ? decodeSjis(bytes) : decodeUtf8(bytes);
 | UTF-16LE                   | `encodeUtf16le(str)`         | `decodeUtf16le(bytes)` |
 
 `options.fallback` は、変換先にない文字の扱いです。既定では `?` に置き換えます。`'html-entity'`（`&#8364;`）、`'html-entity-hex'`（`&#x20ac;`）、`'ignore'`（捨てる）、`'error'`（例外を投げる）を指定できます。
+
+`findUnencodable(str, encoding)` は、指定した文字コード（`'SJIS'`・`'EUCJP'`・`'JIS'`）で表せない文字と、その位置を返します。書き出す前に、使えない文字を入力欄で知らせるときに使います。
+
+```ts
+import { findUnencodable } from 'japan-toolkit/encoding';
+
+findUnencodable('寿司🍣です', 'SJIS'); // [{ char: '🍣', index: 2 }]
+findUnencodable('髙橋①', 'SJIS'); // []
+```
+
+- 結果は、`encodeSjis` などが既定で `?` に置き換える文字と一致します。Shift_JIS は Windows-31J 相当なので、`髙` や `①` は表せる文字です。JIS X 0208 に限るときは `isJisx0208` を使います。
+- `index` は UTF-16 の単位なので、`str.slice` や入力欄の選択範囲にそのまま渡せます。
+- 型は `UnencodableTarget`（文字コード）と `UnencodableChar`（結果の 1 件）です。
 
 ### convert: バイト列のまま文字コードを変える
 
@@ -258,6 +271,17 @@ romajiToKana('ra-men'); // 'らーめん'
 romajiToKana('2024-11-30'); // '2024-11-30'
 ```
 
+`normalizeFurigana(str)` は、フリガナの入力の揺れを直します。半角カナとひらがなを全角カタカナにし、単独の濁点（`カ゛`）を直前の文字とまとめ、空白の並びを全角スペース 1 つにして、前後の空白を取ります。漢字・英数字・記号は変えないので、使えない文字が残っていないかは、続けて `isKatakana` で調べます。
+
+```ts
+import { isKatakana } from 'japan-toolkit/charset';
+import { normalizeFurigana } from 'japan-toolkit/kana';
+
+normalizeFurigana('ﾔﾏﾀﾞ たろう'); // 'ヤマダ　タロウ'
+normalizeFurigana('ヤマタ゛'); // 'ヤマダ'
+isKatakana(normalizeFurigana('山田 たろう'), { allow: '　' }); // false
+```
+
 ### number: 漢数字と数値の変換
 
 `japan-toolkit/number`（例: `japan-toolkit/number/kanjiToNumber`）
@@ -351,15 +375,35 @@ isInvoiceNumber('T7000012050002'); // true
 - 1 桁の打ち間違いのうち、`isMyNumber` は約 1.7%、`isCorporateNumber` は約 2.1% を見逃します（乱数で作った番号 2 万件ずつで計測）。法人番号は、先頭以外の桁の 0 と 9 の打ち間違いを見つけられません。
 - `isInvoiceNumber` は形だけを調べます。個人事業者などの番号に検査用数字があるとは、国税庁の説明に書かれていないためです。相手が法人と分かっているときは、`isCorporateNumber(str.slice(1))` でも調べられます。
 
+### address: 郵便番号と都道府県
+
+`japan-toolkit/address`（例: `japan-toolkit/address/formatPostalCode`）
+
+| 関数                     | 内容                                  | 例                                                                             |
+| ------------------------ | ------------------------------------- | ------------------------------------------------------------------------------ |
+| `formatPostalCode(str)`  | 郵便番号を `123-4567` の形にする      | `formatPostalCode('〒１２３４５６７')` → `'123-4567'`                          |
+| `splitPrefecture(str)`   | 住所の先頭から都道府県を切り出す      | `splitPrefecture('京都府京都市')` → `{ prefecture: '京都府', rest: '京都市' }` |
+| `prefectureToCode(name)` | 都道府県の名前 → コード（JIS X 0401） | `prefectureToCode('東京都')` → `'13'`                                          |
+| `codeToPrefecture(code)` | コード → 都道府県の名前               | `codeToPrefecture('13')` → `'東京都'`                                          |
+
+どの関数も、読めない書き方や当たらない値には `null` を返し、文字列でない値には `TypeError` を投げます。
+
+- `formatPostalCode` は、全角数字、先頭の `〒`、前後の空白、ハイフンの揺れ（`－`・`−`・`ー` など）やハイフンなしを読みます。後ろに住所が続くものは読めません。番号が実在するかは調べません。
+- `splitPrefecture` は、正式な名前（「東京都」）で始まるときだけ切り出します。「東京」のような略した名前や、都道府県を省いた住所は `null` です。
+- 都道府県コードは `'01'`〜`'47'` の 2 桁の文字列です。数値にすると先頭の 0 が消えるので受け取りません。型は `Prefecture`・`PrefectureCode` です。
+
 ### text: URL・Base64 とその他
 
 `japan-toolkit/text`（例: `japan-toolkit/text/urlEncode`）
 
-| 関数                                        | 内容                                       | 例                                                 |
-| ------------------------------------------- | ------------------------------------------ | -------------------------------------------------- |
-| `urlEncode(bytes)` / `urlDecode(str)`       | バイト列とパーセントエンコード文字列の変換 | `urlEncode(encodeSjis('日本'))` → `'%93%FA%96%7B'` |
-| `base64Encode(bytes)` / `base64Decode(str)` | バイト列と Base64 文字列の変換             | `base64Encode(encodeUtf8('あ'))` → `'44GC'`        |
-| `stringToCode(str)` / `codeToString(codes)` | 文字列と UTF-16 コード単位の配列の変換     | `stringToCode('あa')` → `[12354, 97]`              |
+| 関数                                        | 内容                                       | 例                                                    |
+| ------------------------------------------- | ------------------------------------------ | ----------------------------------------------------- |
+| `urlEncode(bytes)` / `urlDecode(str)`       | バイト列とパーセントエンコード文字列の変換 | `urlEncode(encodeSjis('日本'))` → `'%93%FA%96%7B'`    |
+| `base64Encode(bytes)` / `base64Decode(str)` | バイト列と Base64 文字列の変換             | `base64Encode(encodeUtf8('あ'))` → `'44GC'`           |
+| `stringToCode(str)` / `codeToString(codes)` | 文字列と UTF-16 コード単位の配列の変換     | `stringToCode('あa')` → `[12354, 97]`                 |
+| `normalizeHyphen(str)`                      | ハイフンに似た文字を半角の `-` にそろえる  | `normalizeHyphen('03−1234－5678')` → `'03-1234-5678'` |
+
+`normalizeHyphen` は、住所・電話番号・番号の欄に使います。長音の `ー`・`ｰ` は、数字の間にあるときだけ `-` にします（`'4ー2ー8 タワー'` → `'4-2-8 タワー'`）。波線（`〜`・`～`）は変えません。文章に使うと、ダッシュ（`――`）も `--` になります。
 
 `TextDecoder` が日本語に対応していない環境向けに、`japan-toolkit/tables` の `installTables()` と、変換表を作れなかったときに投げる `TableUnavailableError` もあります（下記参照）。
 
@@ -367,25 +411,27 @@ isInvoiceNumber('T7000012050002'); // true
 
 その関数だけを import してバンドル・minify・gzip した後の値です（`pnpm size`、size-limit）。
 
-| 用途                                    |   サイズ |   上限 |
-| --------------------------------------- | -------: | -----: |
-| `encodeSjis` だけ                       |  1.63 KB |   3 KB |
-| `encodeSjis`（関数ごとの入口から）      |  1.64 KB |   3 KB |
-| `decodeSjis` だけ                       |  1.38 KB |   2 KB |
-| `detect` だけ                           |  1.50 KB |   2 KB |
-| `isJisx0208` だけ                       |  1.50 KB |   2 KB |
-| `isJisx0213` だけ                       |  4.75 KB |   6 KB |
-| `sjisToUtf8`（関数ごとの入口から）      |  1.67 KB |   3 KB |
-| `isJisLevel2`（関数ごとの入口から）     |  1.33 KB |   2 KB |
-| `isKatakana`（関数ごとの入口から）      |  0.44 KB |   1 KB |
-| `toHankanaCase`（関数ごとの入口から）   |  0.95 KB |   1 KB |
-| `kanaToRomaji`（関数ごとの入口から）    |  2.05 KB | 2.5 KB |
-| `kanjiToNumber`（関数ごとの入口から）   |  0.63 KB |   1 KB |
-| `parseWareki`（関数ごとの入口から）     |  1.40 KB |   2 KB |
-| `base64Encode`（関数ごとの入口から）    |  0.71 KB |   1 KB |
-| `isMyNumber`（関数ごとの入口から）      |  0.21 KB |   1 KB |
-| 全関数（`japan-toolkit/tables` を除く） | 19.05 KB |  20 KB |
-| `japan-toolkit/tables`                  | 15.53 KB |  29 KB |
+| 用途                                     |   サイズ |   上限 |
+| ---------------------------------------- | -------: | -----: |
+| `encodeSjis` だけ                        |  1.63 KB |   3 KB |
+| `encodeSjis`（関数ごとの入口から）       |  1.64 KB |   3 KB |
+| `decodeSjis` だけ                        |  1.38 KB |   2 KB |
+| `detect` だけ                            |  1.50 KB |   2 KB |
+| `isJisx0208` だけ                        |  1.50 KB |   2 KB |
+| `isJisx0213` だけ                        |  4.75 KB |   6 KB |
+| `sjisToUtf8`（関数ごとの入口から）       |  1.67 KB |   3 KB |
+| `isJisLevel2`（関数ごとの入口から）      |  1.33 KB |   2 KB |
+| `isKatakana`（関数ごとの入口から）       |  0.44 KB |   1 KB |
+| `toHankanaCase`（関数ごとの入口から）    |  0.95 KB |   1 KB |
+| `kanaToRomaji`（関数ごとの入口から）     |  2.05 KB | 2.5 KB |
+| `kanjiToNumber`（関数ごとの入口から）    |  0.63 KB |   1 KB |
+| `parseWareki`（関数ごとの入口から）      |  1.40 KB |   2 KB |
+| `base64Encode`（関数ごとの入口から）     |  0.71 KB |   1 KB |
+| `isMyNumber`（関数ごとの入口から）       |  0.21 KB |   1 KB |
+| `formatPostalCode`（関数ごとの入口から） |  0.31 KB |   1 KB |
+| `splitPrefecture`（関数ごとの入口から）  |  0.53 KB |   1 KB |
+| 全関数（`japan-toolkit/tables` を除く）  | 20.16 KB |  21 KB |
+| `japan-toolkit/tables`                   | 15.53 KB |  29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。
 
