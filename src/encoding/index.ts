@@ -12,4 +12,12 @@ export { encodeEucjp } from './encodeEucjp';
 export { decodeEucjp } from './decodeEucjp';
 export { encodeJis } from './encodeJis';
 export { decodeJis } from './decodeJis';
-export type { BytesInput, EncodeOptions, Fallback, Utf16EncodeOptions } from '../types';
+export { findUnencodable } from './findUnencodable';
+export type {
+  BytesInput,
+  EncodeOptions,
+  Fallback,
+  UnencodableChar,
+  UnencodableTarget,
+  Utf16EncodeOptions,
+} from '../types';

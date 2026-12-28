@@ -9,6 +9,17 @@ export interface EncodeOptions {
   fallback?: Fallback | undefined;
 }
 
+/** `findUnencodable` で調べられる文字コード。名前は `detect` の戻り値とそろえる */
+export type UnencodableTarget = 'SJIS' | 'EUCJP' | 'JIS';
+
+/** `findUnencodable` が見つけた文字 */
+export interface UnencodableChar {
+  /** 使えない文字（サロゲートペアは 2 単位で 1 文字） */
+  char: string;
+  /** 文字列の中の位置（UTF-16 の単位） */
+  index: number;
+}
+
 export interface Utf16EncodeOptions {
   /**
    * BOM の付与。真で文字列以外なら BE、文字列は先頭が `B`/`b` なら BE、それ以外は LE

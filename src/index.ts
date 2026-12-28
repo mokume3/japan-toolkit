@@ -9,6 +9,8 @@ export type {
   KanaToRomajiOptions,
   NumberToKanjiOptions,
   ToWarekiOptions,
+  UnencodableChar,
+  UnencodableTarget,
   Utf16EncodeOptions,
   WarekiDate,
 } from './types';
