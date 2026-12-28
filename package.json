@@ -113,6 +113,14 @@
       "types": "./dist/number/*.d.mts",
       "default": "./dist/number/*.mjs"
     },
+    "./id": {
+      "types": "./dist/id/index.d.mts",
+      "default": "./dist/id/index.mjs"
+    },
+    "./id/*": {
+      "types": "./dist/id/*.d.mts",
+      "default": "./dist/id/*.mjs"
+    },
     "./text": {
       "types": "./dist/text/index.d.mts",
       "default": "./dist/text/index.mjs"
