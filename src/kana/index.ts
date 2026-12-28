@@ -8,3 +8,4 @@ export { toHankakuSpace } from './toHankakuSpace';
 export { toZenkakuSpace } from './toZenkakuSpace';
 export { kanaToRomaji } from './kanaToRomaji';
 export { romajiToKana } from './romajiToKana';
+export { normalizeFurigana } from './normalizeFurigana';
