@@ -1,4 +1,4 @@
-import type { CalendarMonth } from '../types';
+import type { CalendarDate, CalendarMonth } from '../types';
 
 /** グレゴリオ暦での月の日数 */
 export function daysInMonth(year: number, month: number): number {
@@ -55,4 +55,24 @@ export function readStartMonth(startMonth: number | null | undefined): number {
   assertNumber(month, 'startMonth');
   assertInteger(month, 'startMonth', 1, 12);
   return month;
+}
+
+function assertCalendarDate(date: CalendarDate, name: string): void {
+  assertObject(date, name);
+  assertNumber(date.day, `${name}.day`);
+  assertCalendarMonth(date, `${name}.`);
+}
+
+/** 生まれた日と基準の日を検査する。基準の日が前にあるのは、引数の順の取り違えとみなす */
+export function assertBirthAndOn(birth: CalendarDate, on: CalendarDate): void {
+  assertCalendarDate(birth, 'birth');
+  assertCalendarDate(on, 'on');
+  if ((on.year - birth.year) * 10000 + monthDay(on) - monthDay(birth) < 0) {
+    throw new RangeError('japan-toolkit: on must not be before birth.');
+  }
+}
+
+/** 月日を、大小で比べられる 1 つの数にする（4 月 1 日は 401） */
+export function monthDay(date: CalendarDate): number {
+  return date.month * 100 + date.day;
 }

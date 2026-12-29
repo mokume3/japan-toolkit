@@ -1,4 +1,5 @@
 export type {
+  AgeAtOptions,
   BytesInput,
   CalendarDate,
   CalendarMonth,
@@ -11,6 +12,7 @@ export type {
   JisLevel2Options,
   KanaToRomajiOptions,
   NumberToKanjiOptions,
+  SchoolGrade,
   ToWarekiOptions,
   UnencodableChar,
   UnencodableTarget,

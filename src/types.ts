@@ -116,6 +116,27 @@ export interface FiscalYearOptions {
   startMonth?: number | undefined;
 }
 
+/** `ageAt` のオプション */
+export interface AgeAtOptions {
+  /** 歳を取る日。`'birthday'` は誕生日、`'legal'` は法律上の「達した日」（誕生日の前日）。既定は `'birthday'` */
+  reckoning?: 'birthday' | 'legal' | undefined;
+}
+
+/** `schoolGrade` が返す学年 */
+export type SchoolGrade =
+  | '小1'
+  | '小2'
+  | '小3'
+  | '小4'
+  | '小5'
+  | '小6'
+  | '中1'
+  | '中2'
+  | '中3'
+  | '高1'
+  | '高2'
+  | '高3';
+
 /** 和暦の読み書きで使う西暦の年月日。`month`・`day` は書かれていないとき `undefined` */
 export interface WarekiDate {
   /** 西暦の年 */
