@@ -1,0 +1,58 @@
+import type { CalendarMonth } from '../types';
+
+/** グレゴリオ暦での月の日数 */
+export function daysInMonth(year: number, month: number): number {
+  if (month === 2) {
+    return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 29 : 28;
+  }
+  return month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31;
+}
+
+export function assertObject(value: unknown, name: string): asserts value is object {
+  if (typeof value !== 'object' || value === null) {
+    throw new TypeError(
+      `japan-toolkit: ${name} must be an object but got ${value === null ? 'null' : typeof value}.`,
+    );
+  }
+}
+
+export function assertNumber(value: unknown, name: string): asserts value is number {
+  if (typeof value !== 'number') {
+    throw new TypeError(
+      `japan-toolkit: ${name} must be a number but got ${value === null ? 'null' : typeof value}.`,
+    );
+  }
+}
+
+/** `min` 以上 `max` 以下の整数でなければ `RangeError`。型は先に `assertNumber` で調べておく */
+export function assertInteger(value: number, name: string, min: number, max: number): void {
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new RangeError(
+      `japan-toolkit: ${name} must be an integer from ${min} to ${max} but got ${value}.`,
+    );
+  }
+}
+
+/**
+ * 年月（日は書いてあれば）を検査する。範囲より先に、すべての型を調べる。
+ *
+ * @param date - 調べる値
+ * @param prefix - メッセージで `year` などの前に付ける文字列（日付を 2 つ受け取る関数で、どちらかを示す）
+ */
+export function assertCalendarMonth(date: CalendarMonth, prefix = ''): void {
+  const { year, month, day } = date;
+  assertNumber(year, `${prefix}year`);
+  assertNumber(month, `${prefix}month`);
+  if (day !== undefined) assertNumber(day, `${prefix}day`);
+  assertInteger(year, `${prefix}year`, 1, 9999);
+  assertInteger(month, `${prefix}month`, 1, 12);
+  if (day !== undefined) assertInteger(day, `${prefix}day`, 1, daysInMonth(year, month));
+}
+
+/** 年度の始まりの月を読む。省いたときは 4 月 */
+export function readStartMonth(startMonth: number | null | undefined): number {
+  const month = startMonth ?? 4;
+  assertNumber(month, 'startMonth');
+  assertInteger(month, 'startMonth', 1, 12);
+  return month;
+}

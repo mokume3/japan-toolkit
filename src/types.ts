@@ -90,6 +90,32 @@ export interface KanaToRomajiOptions {
   system?: 'hepburn' | 'kunrei' | undefined;
 }
 
+/** 西暦の年月日 */
+export interface CalendarDate {
+  /** 西暦の年 */
+  year: number;
+  /** 月（1〜12） */
+  month: number;
+  /** 日 */
+  day: number;
+}
+
+/** 西暦の年月。日はあってもなくてもよい */
+export interface CalendarMonth {
+  /** 西暦の年 */
+  year: number;
+  /** 月（1〜12） */
+  month: number;
+  /** 日 */
+  day?: number | undefined;
+}
+
+/** `fiscalYear`・`fiscalQuarter` のオプション */
+export interface FiscalYearOptions {
+  /** 年度の始まりの月（1〜12）。既定は 4 */
+  startMonth?: number | undefined;
+}
+
 /** 和暦の読み書きで使う西暦の年月日。`month`・`day` は書かれていないとき `undefined` */
 export interface WarekiDate {
   /** 西暦の年 */

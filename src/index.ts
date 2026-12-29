@@ -1,8 +1,11 @@
 export type {
   BytesInput,
+  CalendarDate,
+  CalendarMonth,
   DetectedEncoding,
   EncodeOptions,
   Fallback,
+  FiscalYearOptions,
   JisCharsetOptions,
   JisLevel1Options,
   JisLevel2Options,
