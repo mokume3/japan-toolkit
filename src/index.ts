@@ -1,5 +1,6 @@
 export type {
   AgeAtOptions,
+  BusinessDayOptions,
   BytesInput,
   CalendarDate,
   CalendarMonth,

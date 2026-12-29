@@ -137,6 +137,14 @@ export type SchoolGrade =
   | '高2'
   | '高3';
 
+/** `isBusinessDay`・`addBusinessDays`・`countBusinessDays` のオプション */
+export interface BusinessDayOptions {
+  /** 毎週の休みの曜日（0 が日曜、6 が土曜）。既定は `[0, 6]` */
+  closedWeekdays?: readonly number[] | undefined;
+  /** 祝日と曜日のほかの休みの日に `true` を返す関数 */
+  isClosed?: ((date: CalendarDate) => boolean) | undefined;
+}
+
 /** `parseTime`・`formatTime` の時刻。24 時以降は翌日の時刻として表す */
 export interface ClockTime {
   /** 当日なら 0、翌日なら 1 */
