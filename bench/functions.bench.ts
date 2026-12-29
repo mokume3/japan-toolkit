@@ -98,6 +98,15 @@ const dates = lazy(() =>
     return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
   }),
 );
+const today = { year: 2026, month: 4, day: 1 };
+const births = lazy(() =>
+  dates().map((d) => ({ year: 1926 + (d.year % 100), month: d.month, day: Math.min(d.day, 28) })),
+);
+const times = lazy(() =>
+  Array.from({ length: BATCH }, (_, i) =>
+    M.formatTime({ dayOffset: i % 2, hour: i % 24, minute: i % 60 }),
+  ),
+);
 const warekiStrings = lazy(() => dates().map((d) => M.toWareki(d)));
 /** 検査用数字を 0〜9 から探して付ける（番号を作る関数は公開していないため） */
 function checkDigit(isValid: (digit: string) => boolean): string {
@@ -229,6 +238,18 @@ const groups: [string, Case[]][] = [
     [
       ['parseWareki', '和暦 1 万件', () => warekiStrings().map(M.parseWareki), true],
       ['toWareki', '年月日 1 万件', () => dates().map((d) => M.toWareki(d)), true],
+      ['fiscalYear', '年月日 1 万件', () => dates().map((d) => M.fiscalYear(d)), true],
+      ['fiscalQuarter', '年月日 1 万件', () => dates().map((d) => M.fiscalQuarter(d)), true],
+      ['ageAt', '年月日 1 万件', () => births().map((d) => M.ageAt(d, today)), true],
+      ['schoolGrade', '年月日 1 万件', () => births().map((d) => M.schoolGrade(d, today)), true],
+      ['parseTime', '時刻 1 万件', () => times().map(M.parseTime), true],
+      [
+        'formatTime',
+        '時刻 1 万件',
+        () =>
+          times().map((_, i) => M.formatTime({ dayOffset: i % 2, hour: i % 24, minute: i % 60 })),
+        true,
+      ],
     ],
   ],
   [
