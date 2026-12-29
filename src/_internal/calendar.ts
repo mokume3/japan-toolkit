@@ -38,15 +38,35 @@ export function assertInteger(value: number, name: string, min: number, max: num
  *
  * @param date - 調べる値
  * @param prefix - メッセージで `year` などの前に付ける文字列（日付を 2 つ受け取る関数で、どちらかを示す）
+ * @param minYear - 年の下限
+ * @param maxYear - 年の上限
  */
-export function assertCalendarMonth(date: CalendarMonth, prefix = ''): void {
+export function assertCalendarMonth(
+  date: CalendarMonth,
+  prefix = '',
+  minYear = 1,
+  maxYear = 9999,
+): void {
   const { year, month, day } = date;
   assertNumber(year, `${prefix}year`);
   assertNumber(month, `${prefix}month`);
   if (day !== undefined) assertNumber(day, `${prefix}day`);
-  assertInteger(year, `${prefix}year`, 1, 9999);
+  assertInteger(year, `${prefix}year`, minYear, maxYear);
   assertInteger(month, `${prefix}month`, 1, 12);
   if (day !== undefined) assertInteger(day, `${prefix}day`, 1, daysInMonth(year, month));
+}
+
+const DAY_MS = 86_400_000;
+
+/** 1970-01-01 からの日数にする。UTC で計算するので時差の影響を受けない。`year` は 100 以上 */
+export function toDays(year: number, month: number, day: number): number {
+  return Date.UTC(year, month - 1, day) / DAY_MS;
+}
+
+/** 1970-01-01 からの日数を年月日にする */
+export function fromDays(days: number): CalendarDate {
+  const date = new Date(days * DAY_MS);
+  return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
 }
 
 /** 年度の始まりの月を読む。省いたときは 4 月 */

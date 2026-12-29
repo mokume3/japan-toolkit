@@ -27,6 +27,7 @@ const nodeOnly = [
   'test/input-validation-node.test.ts',
   'test/structure.test.ts',
   'test/examples.test.ts',
+  'test/holiday-data.test.ts',
 ];
 
 export default defineConfig({
