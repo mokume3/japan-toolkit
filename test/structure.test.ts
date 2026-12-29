@@ -14,6 +14,7 @@ const categories = [
   'date',
   'id',
   'address',
+  'phone',
   'text',
 ];
 
@@ -48,7 +49,7 @@ test.each(categories)(
   },
 );
 
-test('全部入りと package.json の exports が 10 個の分類をすべて含む', async () => {
+test('全部入りと package.json の exports が 11 個の分類をすべて含む', async () => {
   const all = functionExports(await import('../src/index'));
   for (const c of categories) {
     const names = functionExports(await import(/* @vite-ignore */ `../src/${c}/index`));

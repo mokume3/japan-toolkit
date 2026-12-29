@@ -133,6 +133,14 @@
       "types": "./dist/address/*.d.mts",
       "default": "./dist/address/*.mjs"
     },
+    "./phone": {
+      "types": "./dist/phone/index.d.mts",
+      "default": "./dist/phone/index.mjs"
+    },
+    "./phone/*": {
+      "types": "./dist/phone/*.d.mts",
+      "default": "./dist/phone/*.mjs"
+    },
     "./text": {
       "types": "./dist/text/index.d.mts",
       "default": "./dist/text/index.mjs"
@@ -160,7 +168,7 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint:package": "pnpm run build && publint && attw --pack . --profile esm-only --include-entrypoints ./encoding/encodeSjis ./convert/sjisToUtf8 ./detect/isSjis ./charset/isJisx0208 ./kana/toHiraganaCase ./number/kanjiToNumber ./date/parseWareki ./date/toWareki ./id/isMyNumber ./address/formatPostalCode ./text/base64Encode",
+    "lint:package": "pnpm run build && publint && attw --pack . --profile esm-only --include-entrypoints ./encoding/encodeSjis ./convert/sjisToUtf8 ./detect/isSjis ./charset/isJisx0208 ./kana/toHiraganaCase ./number/kanjiToNumber ./date/parseWareki ./date/toWareki ./id/isMyNumber ./address/formatPostalCode ./phone/formatPhoneNumber ./text/base64Encode",
     "spell": "cspell --no-progress --gitignore --dot .",
     "changeset": "changeset",
     "version-packages": "changeset version",

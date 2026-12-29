@@ -14,6 +14,7 @@ export default defineConfig({
       'date',
       'id',
       'address',
+      'phone',
       'text',
     ].map((c) => `src/${c}/index.ts`),
   ],
