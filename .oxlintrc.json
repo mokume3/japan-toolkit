@@ -19,6 +19,7 @@
     "dist/**",
     "src/_internal/tables/generated/**",
     "src/_internal/charset/generated/**",
+    "src/_internal/phone/generated/**",
     "scripts/data/**"
   ],
   "rules": {

@@ -150,6 +150,7 @@
     "coverage": "vitest run --project node --project tables --coverage",
     "gen:tables": "tsx scripts/gen-tables.ts",
     "gen:charsets": "tsx scripts/gen-charsets.ts",
+    "gen:phone": "tsx scripts/gen-phone.ts",
     "size": "pnpm run build && size-limit",
     "bench": "tsdown && vitest bench --run --project \"node (bench)\" --reporter=verbose bench/sjis.bench.ts bench/others.bench.ts",
     "bench:functions": "tsdown && node bench/functions-repeat.mjs",
