@@ -1,6 +1,6 @@
 # japan-toolkit
 
-JavaScript で日本に関わるデータを扱うユーティリティ関数集です。文字コードの変換・判定（[encoding.js](https://github.com/polygonplanet/encoding.js)（`encoding-japanese` 2.5.0）と同じ出力）、かな・全角半角・ローマ字の変換、漢数字、和暦、マイナンバーなどの番号の検査、郵便番号や都道府県の扱いを、ツリーシェイク可能な関数として提供します。
+JavaScript で日本に関わるデータを扱うユーティリティ関数集です。文字コードの変換・判定（[encoding.js](https://github.com/polygonplanet/encoding.js)（`encoding-japanese` 2.5.0）と同じ出力）、かな・全角半角・ローマ字の変換、漢数字、和暦、マイナンバーなどの番号の検査、郵便番号・都道府県・電話番号の扱いを、ツリーシェイク可能な関数として提供します。
 
 - 変換の向きごとに独立した関数（`encodeSjis`、`decodeEucjp` など）。使った関数だけがバンドルに入ります。
 - encoding.js との出力一致を、全コード空間の全数テストで確認します。テストスイートは Chromium・Firefox・WebKit の実ブラウザと Node 20.19 で CI 実行する構成です。
@@ -27,7 +27,7 @@ import { encodeSjis } from 'japan-toolkit/encoding'; // 分類ごとの入口
 import { encodeSjis } from 'japan-toolkit/encoding/encodeSjis'; // 関数ごとの入口
 ```
 
-分類は `encoding`・`convert`・`detect`・`charset`・`kana`・`number`・`date`・`id`・`address`・`text` の 10 個です（[関数一覧](#関数一覧)）。
+分類は `encoding`・`convert`・`detect`・`charset`・`kana`・`number`・`date`・`id`・`address`・`phone`・`text` の 11 個です（[関数一覧](#関数一覧)）。
 
 ### SJIS の CSV を生成する
 
@@ -392,6 +392,30 @@ isInvoiceNumber('T7000012050002'); // true
 - `splitPrefecture` は、正式な名前（「東京都」）で始まるときだけ切り出します。「東京」のような略した名前や、都道府県を省いた住所は `null` です。
 - 都道府県コードは `'01'`〜`'47'` の 2 桁の文字列です。数値にすると先頭の 0 が消えるので受け取りません。型は `Prefecture`・`PrefectureCode` です。
 
+### phone: 電話番号
+
+`japan-toolkit/phone`（例: `japan-toolkit/phone/formatPhoneNumber`）
+
+| 関数                     | 内容                                 | 例                                                                |
+| ------------------------ | ------------------------------------ | ----------------------------------------------------------------- |
+| `formatPhoneNumber(str)` | 電話番号を `03-1234-5678` の形にする | `formatPhoneNumber('０９０１２３４５６７８')` → `'090-1234-5678'` |
+
+```ts
+import { formatPhoneNumber } from 'japan-toolkit/phone';
+
+formatPhoneNumber('0223221234'); // '0223-22-1234'
+formatPhoneNumber('022-322-1234'); // '0223-22-1234'
+formatPhoneNumber('+81 3-1234-5678'); // '03-1234-5678'
+formatPhoneNumber('0120123456'); // '0120-123-456'
+formatPhoneNumber('03-1234-5678 内線12'); // null
+```
+
+- 携帯電話（`060`・`070`・`080`・`090`）、`050`、`0120`、`0800`、`0570`、`0990`、固定電話を読みます。
+- 全角、空白、ハイフンの揺れ、かっこ、区切りなし、先頭の `+81` を読みます。区切りの位置は調べず、間違っていれば直します。
+- 読めないものは `null` を返します。桁数の違うもの、内線の付いたもの、`110` などの 3 桁の番号、機器用の `020`、総務省の資料にない局番（`03`・`06` を除く）です。文字列でない値には `TypeError` を投げます。
+- 番号が実際に使われているかは調べません。
+- 固定電話の市外局番は、総務省「[電気通信番号指定状況](https://www.soumu.go.jp/main_sosiki/joho_tsusin/top/tel_number/number_shitei.html)」（令和 8 年 12 月 1 日時点の公開分）を加工した表で決めます。
+
 ### text: URL・Base64 とその他
 
 `japan-toolkit/text`（例: `japan-toolkit/text/urlEncode`）
@@ -411,29 +435,30 @@ isInvoiceNumber('T7000012050002'); // true
 
 その関数だけを import してバンドル・minify・gzip した後の値です（`pnpm size`、size-limit）。
 
-| 用途                                     |   サイズ |   上限 |
-| ---------------------------------------- | -------: | -----: |
-| `encodeSjis` だけ                        |  1.63 KB |   3 KB |
-| `encodeSjis`（関数ごとの入口から）       |  1.64 KB |   3 KB |
-| `decodeSjis` だけ                        |  1.38 KB |   2 KB |
-| `detect` だけ                            |  1.50 KB |   2 KB |
-| `isJisx0208` だけ                        |  1.50 KB |   2 KB |
-| `isJisx0213` だけ                        |  4.75 KB |   6 KB |
-| `sjisToUtf8`（関数ごとの入口から）       |  1.67 KB |   3 KB |
-| `isJisLevel2`（関数ごとの入口から）      |  1.33 KB |   2 KB |
-| `isKatakana`（関数ごとの入口から）       |  0.44 KB |   1 KB |
-| `toHankanaCase`（関数ごとの入口から）    |  0.95 KB |   1 KB |
-| `kanaToRomaji`（関数ごとの入口から）     |  2.05 KB | 2.5 KB |
-| `kanjiToNumber`（関数ごとの入口から）    |  0.63 KB |   1 KB |
-| `parseWareki`（関数ごとの入口から）      |  1.40 KB |   2 KB |
-| `base64Encode`（関数ごとの入口から）     |  0.71 KB |   1 KB |
-| `isMyNumber`（関数ごとの入口から）       |  0.21 KB |   1 KB |
-| `formatPostalCode`（関数ごとの入口から） |  0.32 KB |   1 KB |
-| `splitPrefecture`（関数ごとの入口から）  |  0.53 KB |   1 KB |
-| 全関数（`japan-toolkit/tables` を除く）  | 20.17 KB |  21 KB |
-| `japan-toolkit/tables`                   | 15.53 KB |  29 KB |
+| 用途                                      |   サイズ |   上限 |
+| ----------------------------------------- | -------: | -----: |
+| `encodeSjis` だけ                         |  1.63 KB |   3 KB |
+| `encodeSjis`（関数ごとの入口から）        |  1.64 KB |   3 KB |
+| `decodeSjis` だけ                         |  1.38 KB |   2 KB |
+| `detect` だけ                             |  1.50 KB |   2 KB |
+| `isJisx0208` だけ                         |  1.50 KB |   2 KB |
+| `isJisx0213` だけ                         |  4.75 KB |   6 KB |
+| `sjisToUtf8`（関数ごとの入口から）        |  1.67 KB |   3 KB |
+| `isJisLevel2`（関数ごとの入口から）       |  1.33 KB |   2 KB |
+| `isKatakana`（関数ごとの入口から）        |  0.44 KB |   1 KB |
+| `toHankanaCase`（関数ごとの入口から）     |  0.95 KB |   1 KB |
+| `kanaToRomaji`（関数ごとの入口から）      |  2.05 KB | 2.5 KB |
+| `kanjiToNumber`（関数ごとの入口から）     |  0.63 KB |   1 KB |
+| `parseWareki`（関数ごとの入口から）       |  1.40 KB |   2 KB |
+| `base64Encode`（関数ごとの入口から）      |  0.71 KB |   1 KB |
+| `isMyNumber`（関数ごとの入口から）        |  0.21 KB |   1 KB |
+| `formatPostalCode`（関数ごとの入口から）  |  0.32 KB |   1 KB |
+| `splitPrefecture`（関数ごとの入口から）   |  0.53 KB |   1 KB |
+| `formatPhoneNumber`（関数ごとの入口から） |  1.43 KB |   4 KB |
+| 全関数（`japan-toolkit/tables` を除く）   | 21.57 KB |  22 KB |
+| `japan-toolkit/tables`                    | 15.53 KB |  29 KB |
 
-変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。
+文字コードの変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。
 
 ## `TextDecoder` が日本語に対応していない環境
 
@@ -474,6 +499,7 @@ pnpm lint:package  # ビルドして publint と arethetypeswrong で公開物�
   4. `pnpm test` で、ずれの検出テスト（`test/structure.test.ts`）と例のテストが通ることを確かめる
 - 利用者に影響する変更には `pnpm changeset` で変更内容を書き添えます。
 - テストは乱数のバイト列でも encoding.js と出力を照らし合わせます。通常は種が固定ですが、`.github/workflows/fuzz.yml` が毎晩、違う種で件数を 200 倍にして走らせます。失敗したときは、ジョブの概要に出るコマンド（`MOJI_FUZZ_SEED` と `MOJI_FUZZ_SCALE` を付けて vitest を実行する）で同じ入力を再現できます。
+- 固定電話の市外局番の表は、リリースの前に総務省の「[電気通信番号指定状況](https://www.soumu.go.jp/main_sosiki/joho_tsusin/top/tel_number/number_shitei.html)」を見て、固定電話の Excel の日付が `scripts/data/phone-areas.txt` の先頭と違っていれば作り直します。Excel 9 個を作業用のフォルダに置き、`scripts/extract-phone-areas.py`（使い方はファイルの先頭）と `pnpm gen:phone` を順に実行します。
 - 依存の更新は Dependabot が毎週月曜に PR で届けます（公開から 3 日たった版だけ）。`encoding-japanese` は出力を合わせる基準の版なので対象外です。
 
 ### リリース

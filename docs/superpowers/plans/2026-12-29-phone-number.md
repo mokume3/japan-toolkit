@@ -20,18 +20,18 @@
 
 **ファイル:** `scripts/extract-phone-areas.py`、`scripts/data/phone-areas.txt`、`scripts/gen-phone.ts`、`src/_internal/phone/generated/phone-areas.ts`、`package.json`（`gen:phone`）、`.oxlintrc.json`、`.oxfmtrc.json`
 
-- [ ] `extract-phone-areas.py <Excel のフォルダ>` が、`先頭 5 桁 TAB 市外局番`（連続する範囲は `開始-終了`）を書き出す。矛盾・不一致・9 個でないときは止まる。
-- [ ] `pnpm gen:phone` が `export const PHONE_AREAS: string` を書き出す。市外局番が 387 個でなければ止まる。
-- [ ] 2 回続けて実行して同じ出力になることを確かめ、コミットする。
+- [x] `extract-phone-areas.py <Excel のフォルダ>` が、`先頭 5 桁 TAB 市外局番`（連続する範囲は `開始-終了`）を書き出す。矛盾・不一致・9 個でないときは止まる。
+- [x] `pnpm gen:phone` が `export const PHONE_AREAS: string` を書き出す。市外局番が 387 個でなければ止まる。
+- [x] 2 回続けて実行して同じ出力になることを確かめ、コミットする。
 
 ## 作業 2: `formatPhoneNumber(str: string): string | null`
 
 **ファイル:** `src/phone/{formatPhoneNumber,formatPhoneNumber.spec,index}.ts`、`src/index.ts`、`tsdown.config.ts`、`package.json`、`test/structure.test.ts`、`test/examples.test.ts`
 
-- [ ] 設計書の 7 章のテストを書き、失敗を見る。先頭 6 桁の 10 万通りは `scripts/data/phone-areas.txt` と比べる。
-- [ ] 実装し、全件テスト・型検査・lint を通してコミットする。
+- [x] 設計書の 7 章のテストを書き、失敗を見る。先頭 6 桁の 10 万通りは `scripts/data/phone-areas.txt` と比べる。
+- [x] 実装し、全件テスト・型検査・lint を通してコミットする。
 
 ## 作業 3: 文書とサイズ
 
-- [ ] `.size-limit.json`（関数 4 KB）、README、計画書、変更記録、ベンチを直す。
-- [ ] 設計書の 7 章の検査をすべて通してコミットする。
+- [x] `.size-limit.json`（関数 4 KB）、README、計画書、変更記録、ベンチを直す。
+- [x] 設計書の 7 章の検査をすべて通してコミットする。

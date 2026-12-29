@@ -105,6 +105,9 @@ function checkDigit(isValid: (digit: string) => boolean): string {
   while (!isValid(String(d))) d++;
   return String(d);
 }
+const phoneNumbers = lazy(() =>
+  numbers().map((n) => `0223${String(20 + (n % 20))}${String(n).padStart(4, '0').slice(-4)}`),
+);
 const myNumbers = lazy(() =>
   numbers().map((n) => {
     const base = String(n).padStart(12, '0').slice(1);
@@ -227,6 +230,10 @@ const groups: [string, Case[]][] = [
       ['parseWareki', '和暦 1 万件', () => warekiStrings().map(M.parseWareki), true],
       ['toWareki', '年月日 1 万件', () => dates().map((d) => M.toWareki(d)), true],
     ],
+  ],
+  [
+    'phone',
+    [['formatPhoneNumber', '固定電話 1 万件', () => phoneNumbers().map(M.formatPhoneNumber), true]],
   ],
   [
     'id',
