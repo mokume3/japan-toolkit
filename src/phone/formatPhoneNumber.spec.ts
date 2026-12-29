@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
+// ブラウザでも走らせるので、node:fs ではなく Vite の ?raw で読む
+import data from '../../scripts/data/phone-areas.txt?raw';
 import { formatPhoneNumber } from './formatPhoneNumber';
 
 test.each([
@@ -37,10 +37,6 @@ test.each([
 });
 
 test('formatPhoneNumber は先頭 6 桁の 10 万通りすべてで、総務省の資料のとおりに区切る', () => {
-  const data = readFileSync(
-    resolve(import.meta.dirname, '../../scripts/data/phone-areas.txt'),
-    'utf8',
-  );
   const areas = new Map<string, string>();
   for (const line of data.split('\n')) {
     if (line === '' || line.startsWith('#')) continue;
