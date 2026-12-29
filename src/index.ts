@@ -3,6 +3,7 @@ export type {
   BytesInput,
   CalendarDate,
   CalendarMonth,
+  ClockTime,
   DetectedEncoding,
   EncodeOptions,
   Fallback,

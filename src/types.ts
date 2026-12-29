@@ -137,6 +137,16 @@ export type SchoolGrade =
   | '高2'
   | '高3';
 
+/** `parseTime`・`formatTime` の時刻。24 時以降は翌日の時刻として表す */
+export interface ClockTime {
+  /** 当日なら 0、翌日なら 1 */
+  dayOffset: number;
+  /** 時（0〜23） */
+  hour: number;
+  /** 分（0〜59） */
+  minute: number;
+}
+
 /** 和暦の読み書きで使う西暦の年月日。`month`・`day` は書かれていないとき `undefined` */
 export interface WarekiDate {
   /** 西暦の年 */
