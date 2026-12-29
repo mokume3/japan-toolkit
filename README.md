@@ -1,6 +1,6 @@
 # japan-toolkit
 
-JavaScript で日本に関わるデータを扱うユーティリティ関数集です。文字コードの変換・判定（[encoding.js](https://github.com/polygonplanet/encoding.js)（`encoding-japanese` 2.5.0）と同じ出力）、かな・全角半角・ローマ字の変換、漢数字、和暦、年度・満年齢・学年の計算、マイナンバーなどの番号の検査、郵便番号・都道府県・電話番号の扱いを、ツリーシェイク可能な関数として提供します。
+JavaScript で日本に関わるデータを扱うユーティリティ関数集です。文字コードの変換・判定（[encoding.js](https://github.com/polygonplanet/encoding.js)（`encoding-japanese` 2.5.0）と同じ出力）、かな・全角半角・ローマ字の変換、漢数字、和暦、年度・満年齢・学年の計算、祝日と営業日、マイナンバーなどの番号の検査、郵便番号・都道府県・電話番号の扱いを、ツリーシェイク可能な関数として提供します。
 
 - 変換の向きごとに独立した関数（`encodeSjis`、`decodeEucjp` など）。使った関数だけがバンドルに入ります。
 - encoding.js との出力一致を、全コード空間の全数テストで確認します。テストスイートは Chromium・Firefox・WebKit の実ブラウザと Node 20.19 で CI 実行する構成です。
@@ -308,20 +308,25 @@ numberToKanji(12000, { style: 'daiji' }); // '壱萬弐阡'
 
 `numberToKanji` の `style` は 3 つです。`'unit'` は単位を使う書き方（既定）、`'positional'` は数字を並べる書き方、`'daiji'` は大字です。変えられるのは 0 以上 `Number.MAX_SAFE_INTEGER` 以下の整数で、範囲外の数は `RangeError` を投げます。戻り値は `kanjiToNumber` で同じ数に戻ります。オプションの型は `NumberToKanjiOptions` です。
 
-### date: 和暦・年度・満年齢・学年・時刻
+### date: 和暦・年度・満年齢・学年・祝日・営業日・時刻
 
 `japan-toolkit/date`（例: `japan-toolkit/date/parseWareki`）
 
-| 関数                            | 内容                    | 例                                                                                          |
-| ------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------- |
-| `parseWareki(str)`              | 和暦 → 西暦の年月日     | `parseWareki('令和6年11月29日')` → `{ year: 2024, month: 11, day: 29 }`                     |
-| `toWareki(date, options?)`      | 西暦の年月日 → 和暦     | `toWareki({ year: 2024, month: 11, day: 29 })` → `'令和6年11月29日'`                        |
-| `fiscalYear(date, options?)`    | 年度                    | `fiscalYear({ year: 2026, month: 3, day: 31 })` → `2025`                                    |
-| `fiscalQuarter(date, options?)` | 四半期（1〜4）          | `fiscalQuarter({ year: 2026, month: 3 })` → `4`                                             |
-| `ageAt(birth, on, options?)`    | 満年齢                  | `ageAt({ year: 2000, month: 4, day: 1 }, { year: 2020, month: 4, day: 1 })` → `20`          |
-| `schoolGrade(birth, on)`        | 学年                    | `schoolGrade({ year: 2019, month: 4, day: 1 }, { year: 2026, month: 4, day: 1 })` → `'小2'` |
-| `parseTime(str)`                | 24 時を超える時刻を読む | `parseTime('25:30')` → `{ dayOffset: 1, hour: 1, minute: 30 }`                              |
-| `formatTime(time)`              | 24 時を超える時刻を書く | `formatTime({ dayOffset: 1, hour: 1, minute: 30 })` → `'25:30'`                             |
+| 関数                                      | 内容                    | 例                                                                                              |
+| ----------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
+| `parseWareki(str)`                        | 和暦 → 西暦の年月日     | `parseWareki('令和6年11月29日')` → `{ year: 2024, month: 11, day: 29 }`                         |
+| `toWareki(date, options?)`                | 西暦の年月日 → 和暦     | `toWareki({ year: 2024, month: 11, day: 29 })` → `'令和6年11月29日'`                            |
+| `fiscalYear(date, options?)`              | 年度                    | `fiscalYear({ year: 2026, month: 3, day: 31 })` → `2025`                                        |
+| `fiscalQuarter(date, options?)`           | 四半期（1〜4）          | `fiscalQuarter({ year: 2026, month: 3 })` → `4`                                                 |
+| `ageAt(birth, on, options?)`              | 満年齢                  | `ageAt({ year: 2000, month: 4, day: 1 }, { year: 2020, month: 4, day: 1 })` → `20`              |
+| `schoolGrade(birth, on)`                  | 学年                    | `schoolGrade({ year: 2019, month: 4, day: 1 }, { year: 2026, month: 4, day: 1 })` → `'小2'`     |
+| `holidayName(date)`                       | 祝日の名前              | `holidayName({ year: 2026, month: 5, day: 5 })` → `'こどもの日'`                                |
+| `isHoliday(date)`                         | 祝日かの判定            | `isHoliday({ year: 2026, month: 5, day: 7 })` → `false`                                         |
+| `isBusinessDay(date, options?)`           | 営業日かの判定          | `isBusinessDay({ year: 2026, month: 5, day: 7 })` → `true`                                      |
+| `addBusinessDays(date, days, options?)`   | 何営業日か後（前）の日  | `addBusinessDays({ year: 2026, month: 5, day: 1 }, 3)` → `{ year: 2026, month: 5, day: 11 }`    |
+| `countBusinessDays(start, end, options?)` | 期間の中の営業日数      | `countBusinessDays({ year: 2026, month: 5, day: 1 }, { year: 2026, month: 5, day: 31 })` → `18` |
+| `parseTime(str)`                          | 24 時を超える時刻を読む | `parseTime('25:30')` → `{ dayOffset: 1, hour: 1, minute: 30 }`                                  |
+| `formatTime(time)`                        | 24 時を超える時刻を書く | `formatTime({ dayOffset: 1, hour: 1, minute: 30 })` → `'25:30'`                                 |
 
 日付は `{ year, month, day }` で渡します（月は 1〜12）。`Date` は時差で日付がずれるので受け取らず、「今日」を省略時の値にもしません。
 
@@ -385,6 +390,55 @@ schoolGrade({ year: 2019, month: 4, day: 2 }, { year: 2026, month: 3, day: 31 })
 - 満年齢と学年は、基準の日（`on`）が生まれた日より前だと `RangeError` を投げます。未来の生年月日が入力されうるときは、先に確かめてください。
 
 `year` は 1 以上 9999 以下です。範囲の外やない日付のときは `RangeError`、型が違うときは `TypeError` を投げます。
+
+#### 祝日
+
+```ts
+import { holidayName, isHoliday } from 'japan-toolkit/date';
+
+holidayName({ year: 2026, month: 5, day: 5 }); // 'こどもの日'
+holidayName({ year: 2026, month: 5, day: 6 }); // '休日'
+holidayName({ year: 2026, month: 5, day: 7 }); // null
+isHoliday({ year: 2026, month: 9, day: 22 }); // true
+```
+
+祝日法の決まりから計算します。振替休日と国民の休日は `'休日'` です。土曜・日曜は、祝日でなければ `null`・`false` になります。
+
+- 扱うのは 1955〜2050 年です。範囲の外は、祝日がないことと区別できるように `RangeError` を投げます。
+- 春分の日と秋分の日は、前年 2 月の官報で正式に決まります。それより先の年は、計算で求めた推定値です。
+- 将来の法改正は反映されません。改正があったときは、新しい版で対応します。
+- 名前は内閣府の資料と同じです。ただし 2019 年 10 月 14 日は、資料の「体育の日（スポーツの日）」ではなく、当時の名前の `'体育の日'` を返します。
+
+出典: 内閣府「[国民の祝日について](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html)」（2026 年 12 月 30 日に取得した 1955〜2027 年の全日付で、計算の結果が一致することをテストで確かめています）。
+
+#### 営業日
+
+```ts
+import { addBusinessDays, countBusinessDays, isBusinessDay } from 'japan-toolkit/date';
+
+isBusinessDay({ year: 2026, month: 5, day: 6 }); // false
+addBusinessDays({ year: 2026, month: 5, day: 1 }, 3); // { year: 2026, month: 5, day: 11 }
+addBusinessDays({ year: 2026, month: 5, day: 7 }, -1); // { year: 2026, month: 5, day: 1 }
+countBusinessDays({ year: 2026, month: 5, day: 1 }, { year: 2026, month: 5, day: 31 }); // 18
+
+// 年末年始の休みを足す
+const isClosed = ({ month, day }) => (month === 12 && day >= 29) || (month === 1 && day <= 3);
+addBusinessDays({ year: 2026, month: 12, day: 28 }, 1, { isClosed }); // { year: 2027, month: 1, day: 4 }
+
+// 休みに当たったら翌営業日にする
+const date = { year: 2026, month: 5, day: 3 };
+const payday = isBusinessDay(date) ? date : addBusinessDays(date, 1); // 2026 年 5 月 7 日
+```
+
+- `addBusinessDays` は、`date` の次の日から数えます。0 を渡すと、休みの日でも同じ日を返します。
+- `countBusinessDays` は、最初と最後の両方の日を含めます（Excel の `NETWORKDAYS` と同じ）。
+
+| オプション       | 値                          | 内容                                                                             |
+| ---------------- | --------------------------- | -------------------------------------------------------------------------------- |
+| `closedWeekdays` | 曜日の配列。既定は `[0, 6]` | 毎週の休みの曜日。0 が日曜、6 が土曜。土曜も営業するなら `[0]`                   |
+| `isClosed`       | 日付を受け取る関数          | ほかの休みの日に `true` を返す。`false` を返しても、祝日と曜日の休みは変わらない |
+
+扱う範囲は祝日と同じ 1955〜2050 年で、計算の途中で外に出たときも `RangeError` を投げます。
 
 #### 24 時を超える時刻
 
@@ -502,14 +556,16 @@ formatPhoneNumber('03-1234-5678 内線12'); // null
 | `kanjiToNumber`（関数ごとの入口から）     |  0.63 KB |   1 KB |
 | `parseWareki`（関数ごとの入口から）       |  1.40 KB |   2 KB |
 | `base64Encode`（関数ごとの入口から）      |  0.71 KB |   1 KB |
-| `ageAt`（関数ごとの入口から）             |  0.56 KB |   1 KB |
+| `ageAt`（関数ごとの入口から）             |  0.57 KB |   1 KB |
+| `holidayName`（関数ごとの入口から）       |  1.33 KB |   2 KB |
+| `addBusinessDays`（関数ごとの入口から）   |  1.71 KB | 2.5 KB |
 | `parseTime`（関数ごとの入口から）         |  0.39 KB |   1 KB |
 | `isMyNumber`（関数ごとの入口から）        |  0.21 KB |   1 KB |
 | `formatPostalCode`（関数ごとの入口から）  |  0.32 KB |   1 KB |
 | `splitPrefecture`（関数ごとの入口から）   |  0.53 KB |   1 KB |
 | `formatPhoneNumber`（関数ごとの入口から） |  1.43 KB |   4 KB |
-| 全関数（`japan-toolkit/tables` を除く）   | 22.42 KB |  23 KB |
-| `japan-toolkit/tables`                    | 15.53 KB |  29 KB |
+| 全関数（`japan-toolkit/tables` を除く）   | 23.79 KB |  24 KB |
+| `japan-toolkit/tables`                    | 15.54 KB |  29 KB |
 
 文字コードの変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。
 
@@ -553,6 +609,10 @@ pnpm lint:package  # ビルドして publint と arethetypeswrong で公開物�
 - 利用者に影響する変更には `pnpm changeset` で変更内容を書き添えます。
 - テストは乱数のバイト列でも encoding.js と出力を照らし合わせます。通常は種が固定ですが、`.github/workflows/fuzz.yml` が毎晩、違う種で件数を 200 倍にして走らせます。失敗したときは、ジョブの概要に出るコマンド（`MOJI_FUZZ_SEED` と `MOJI_FUZZ_SCALE` を付けて vitest を実行する）で同じ入力を再現できます。
 - 固定電話の市外局番の表は、リリースの前に総務省の「[電気通信番号指定状況](https://www.soumu.go.jp/main_sosiki/joho_tsusin/top/tel_number/number_shitei.html)」を見て、固定電話の Excel の日付が `scripts/data/phone-areas.txt` の先頭と違っていれば作り直します。Excel 9 個を作業用のフォルダに置き、`scripts/extract-phone-areas.py`（使い方はファイルの先頭）と `pnpm gen:phone` を順に実行します。
+- 祝日の計算は、内閣府の資料の控え（`scripts/data/syukujitsu.csv`）と `test/holiday-data.test.ts` で照合します。`.github/workflows/holidays.yml` が毎月 5 日に資料を取り直し、控えと違えば失敗します（翌年の祝日は 2 月に載ります）。失敗したら、次の順に直します。
+  1. `pnpm exec tsx scripts/check-holidays.ts --write` で控えを新しくし、README の取得日と範囲を直す
+  2. `pnpm test` が通れば、計算は正しいので控えだけをコミットする。公開は要らない
+  3. 通らなければ、`src/_internal/holiday.ts` の規則を直し、変更記録を添えて公開する
 - 依存の更新は Dependabot が毎週月曜に PR で届けます（公開から 3 日たった版だけ）。`encoding-japanese` は出力を合わせる基準の版なので対象外です。
 
 ### リリース

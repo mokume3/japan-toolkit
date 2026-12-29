@@ -34,7 +34,7 @@
     "limit": "6 KB",
     "gzip": true
   },
-  { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "23 KB", "gzip": true },
+  { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "24 KB", "gzip": true },
   {
     "name": "japan-toolkit/tables",
     "path": "dist/tables/index.mjs",
@@ -131,6 +131,20 @@
     "path": "dist/date/parseTime.mjs",
     "import": "{ parseTime }",
     "limit": "1 KB",
+    "gzip": true
+  },
+  {
+    "name": "holidayName (deep import)",
+    "path": "dist/date/holidayName.mjs",
+    "import": "{ holidayName }",
+    "limit": "2 KB",
+    "gzip": true
+  },
+  {
+    "name": "addBusinessDays (deep import)",
+    "path": "dist/date/addBusinessDays.mjs",
+    "import": "{ addBusinessDays }",
+    "limit": "2.5 KB",
     "gzip": true
   },
   {

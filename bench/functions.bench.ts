@@ -102,6 +102,9 @@ const today = { year: 2026, month: 4, day: 1 };
 const births = lazy(() =>
   dates().map((d) => ({ year: 1926 + (d.year % 100), month: d.month, day: Math.min(d.day, 28) })),
 );
+const recentDates = lazy(() =>
+  dates().map((d) => ({ year: 1956 + (d.year % 90), month: d.month, day: Math.min(d.day, 28) })),
+);
 const times = lazy(() =>
   Array.from({ length: BATCH }, (_, i) =>
     M.formatTime({ dayOffset: i % 2, hour: i % 24, minute: i % 60 }),
@@ -242,6 +245,22 @@ const groups: [string, Case[]][] = [
       ['fiscalQuarter', '年月日 1 万件', () => dates().map((d) => M.fiscalQuarter(d)), true],
       ['ageAt', '年月日 1 万件', () => births().map((d) => M.ageAt(d, today)), true],
       ['schoolGrade', '年月日 1 万件', () => births().map((d) => M.schoolGrade(d, today)), true],
+      ['holidayName', '年月日 1 万件', () => recentDates().map(M.holidayName), true],
+      ['isHoliday', '年月日 1 万件', () => recentDates().map(M.isHoliday), true],
+      ['isBusinessDay', '年月日 1 万件', () => recentDates().map((d) => M.isBusinessDay(d)), true],
+      [
+        'addBusinessDays',
+        '5 営業日後を 1 万件',
+        () => recentDates().map((d) => M.addBusinessDays(d, 5)),
+        true,
+      ],
+      [
+        'countBusinessDays',
+        '1955〜2050 年',
+        () =>
+          M.countBusinessDays({ year: 1955, month: 1, day: 1 }, { year: 2050, month: 12, day: 31 }),
+        true,
+      ],
       ['parseTime', '時刻 1 万件', () => times().map(M.parseTime), true],
       [
         'formatTime',
