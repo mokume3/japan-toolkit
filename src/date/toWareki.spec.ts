@@ -88,6 +88,44 @@ test('toWareki は numerals と gannen が null のとき省いたときと同�
   expect(toWareki(date, { numerals: null, gannen: null } as never)).toBe(toWareki(date));
 });
 
+test.each([
+  [{ year: 2024, month: 11, day: 29 }, 'R6.11.29', '㋿6年11月29日'],
+  [{ year: 2024, month: 11 }, 'R6.11', '㋿6年11月'],
+  [{ year: 2024 }, 'R6年', '㋿6年'],
+  [{ year: 2019, month: 5, day: 1 }, 'R1.5.1', '㋿元年5月1日'],
+  [{ year: 2019, month: 4, day: 30 }, 'H31.4.30', '㍻31年4月30日'],
+  [{ year: 1989, month: 1, day: 7 }, 'S64.1.7', '㍼64年1月7日'],
+  [{ year: 1926, month: 12, day: 24 }, 'T15.12.24', '㍽15年12月24日'],
+  [{ year: 1912, month: 7, day: 29 }, 'M45.7.29', '㍾45年7月29日'],
+])('toWareki は %j を format に合わせて %s・%s と書く', (date, letter, symbol) => {
+  expect(toWareki(date, { format: 'letter' })).toBe(letter);
+  expect(toWareki(date, { format: 'symbol' })).toBe(symbol);
+});
+
+test('toWareki は format が letter のときも numerals と gannen に従う', () => {
+  const first = { year: 2019, month: 5, day: 1 };
+  expect(toWareki(first, { format: 'letter', gannen: true })).toBe('R元.5.1');
+  expect(toWareki({ year: 2019 }, { format: 'letter' })).toBe('R1年');
+  expect(toWareki({ year: 2019 }, { format: 'letter', gannen: true })).toBe('R元年');
+  expect(toWareki(first, { format: 'symbol', gannen: false })).toBe('㋿1年5月1日');
+  expect(
+    toWareki({ year: 2024, month: 11, day: 29 }, { format: 'letter', numerals: 'kanji' }),
+  ).toBe('R六.十一.二十九');
+});
+
+test('toWareki は format を省くと元号を漢字で書く', () => {
+  const date = { year: 2019, month: 5, day: 1 };
+  for (const options of [{ format: undefined }, { format: null }, { format: 'name' }]) {
+    expect(toWareki(date, options as never)).toBe('令和元年5月1日');
+  }
+});
+
+test('toWareki は format がほかの値のとき TypeError を投げる', () => {
+  expect(() => toWareki({ year: 2024 }, { format: 'short' } as never)).toThrow(
+    new TypeError('japan-toolkit: format must be "name", "letter" or "symbol".'),
+  );
+});
+
 /** 往復で同じ年月日に戻らなかったものを集める */
 function roundTrip(
   wrong: string[],
@@ -136,6 +174,24 @@ test('toWareki の出力は 2101 年から 9999 年の 97 日おきの日で par
       const days = monthDays(year, month);
       for (let day = 1; day <= days; day++) {
         if (n++ % 97 === 0) roundTrip(wrong, year, month, day, {});
+      }
+    }
+  }
+  expect(wrong).toEqual([]);
+});
+
+test('toWareki の短い書式の出力は、オプションのすべての組み合わせで parseWareki で戻る', () => {
+  const wrong: string[] = [];
+  for (const format of ['letter', 'symbol'] as const) {
+    for (const base of [{}, ...OPTIONS]) {
+      const options = { ...base, format };
+      for (let year = 1873; year <= 2030; year++) {
+        roundTrip(wrong, year, undefined, undefined, options);
+        for (let month = 1; month <= 12; month++) {
+          roundTrip(wrong, year, month, undefined, options);
+          const days = monthDays(year, month);
+          for (let day = 1; day <= days; day++) roundTrip(wrong, year, month, day, options);
+        }
       }
     }
   }

@@ -151,6 +151,8 @@ export interface WarekiDate {
 export interface ToWarekiOptions {
   /** 数の書き方。`'arabic'` は算用数字（令和6年）、`'kanji'` は漢数字（令和六年）。既定は `'arabic'` */
   numerals?: 'arabic' | 'kanji' | undefined;
-  /** `true` なら年が 1 のとき「元年」と書く。`false` なら「1年」と書く。既定は `true` */
+  /** 書式。`'name'` は 令和6年11月29日、`'letter'` は R6.11.29、`'symbol'` は ㋿6年11月29日。既定は `'name'` */
+  format?: 'name' | 'letter' | 'symbol' | undefined;
+  /** `true` なら年が 1 のとき「元年」と書く。`false` なら「1年」と書く。既定は `true`（`format` が `'letter'` のときは `false`） */
   gannen?: boolean | undefined;
 }
