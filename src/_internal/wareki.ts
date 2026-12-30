@@ -23,14 +23,6 @@ export const ERAS: readonly Era[] = [
   { name: '令和', symbol: 0x32ff, letter: 0x52, year: 2019, month: 5, day: 1 },
 ];
 
-/** グレゴリオ暦での月の日数 */
-export function daysInMonth(year: number, month: number): number {
-  if (month === 2) {
-    return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 29 : 28;
-  }
-  return month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31;
-}
-
 /**
  * その日を含む元号の `ERAS` の添字。明治の始まり（1868-01-01）より前の日は渡さない
  * （`toWareki` が先に `RangeError` にする）ので、大正より前はすべて明治（0）とする

@@ -34,7 +34,7 @@
     "limit": "6 KB",
     "gzip": true
   },
-  { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "19 KB", "gzip": true },
+  { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "24 KB", "gzip": true },
   {
     "name": "japan-toolkit/tables",
     "path": "dist/tables/index.mjs",
@@ -117,6 +117,62 @@
     "path": "dist/date/parseWareki.mjs",
     "import": "{ parseWareki }",
     "limit": "2 KB",
+    "gzip": true
+  },
+  {
+    "name": "ageAt (deep import)",
+    "path": "dist/date/ageAt.mjs",
+    "import": "{ ageAt }",
+    "limit": "1 KB",
+    "gzip": true
+  },
+  {
+    "name": "parseTime (deep import)",
+    "path": "dist/date/parseTime.mjs",
+    "import": "{ parseTime }",
+    "limit": "1 KB",
+    "gzip": true
+  },
+  {
+    "name": "holidayName (deep import)",
+    "path": "dist/date/holidayName.mjs",
+    "import": "{ holidayName }",
+    "limit": "2 KB",
+    "gzip": true
+  },
+  {
+    "name": "addBusinessDays (deep import)",
+    "path": "dist/date/addBusinessDays.mjs",
+    "import": "{ addBusinessDays }",
+    "limit": "2.5 KB",
+    "gzip": true
+  },
+  {
+    "name": "isMyNumber (deep import)",
+    "path": "dist/id/isMyNumber.mjs",
+    "import": "{ isMyNumber }",
+    "limit": "1 KB",
+    "gzip": true
+  },
+  {
+    "name": "formatPostalCode (deep import)",
+    "path": "dist/address/formatPostalCode.mjs",
+    "import": "{ formatPostalCode }",
+    "limit": "1 KB",
+    "gzip": true
+  },
+  {
+    "name": "splitPrefecture (deep import)",
+    "path": "dist/address/splitPrefecture.mjs",
+    "import": "{ splitPrefecture }",
+    "limit": "1 KB",
+    "gzip": true
+  },
+  {
+    "name": "formatPhoneNumber (deep import)",
+    "path": "dist/phone/formatPhoneNumber.mjs",
+    "import": "{ formatPhoneNumber }",
+    "limit": "4 KB",
     "gzip": true
   }
 ]

@@ -1,13 +1,17 @@
 {
   "name": "japan-toolkit",
   "version": "0.0.0",
-  "description": "JavaScript で日本に関わるデータを扱うユーティリティ関数集。文字コード変換・判定（encoding.js と同じ出力）、かな・全角半角・ローマ字変換、漢数字、和暦などを、ツリーシェイク可能な関数として提供",
+  "description": "JavaScript で日本に関わるデータを扱うユーティリティ関数集。文字コード変換・判定（encoding.js と同じ出力）、かな・全角半角・ローマ字変換、漢数字、和暦、年度・満年齢・学年の計算、祝日・営業日、マイナンバーなどの番号の検査、郵便番号・都道府県・電話番号の扱いを、ツリーシェイク可能な関数として提供",
   "keywords": [
+    "business-day",
+    "corporate-number",
     "encoding",
     "encoding-japanese",
     "euc-jp",
+    "fiscal-year",
     "hankaku",
     "hiragana",
+    "holiday",
     "iso-2022-jp",
     "japan",
     "japanese",
@@ -15,6 +19,10 @@
     "kana",
     "kanji",
     "katakana",
+    "my-number",
+    "phone-number",
+    "postal-code",
+    "prefecture",
     "romaji",
     "shift_jis",
     "sjis",
@@ -113,6 +121,30 @@
       "types": "./dist/number/*.d.mts",
       "default": "./dist/number/*.mjs"
     },
+    "./id": {
+      "types": "./dist/id/index.d.mts",
+      "default": "./dist/id/index.mjs"
+    },
+    "./id/*": {
+      "types": "./dist/id/*.d.mts",
+      "default": "./dist/id/*.mjs"
+    },
+    "./address": {
+      "types": "./dist/address/index.d.mts",
+      "default": "./dist/address/index.mjs"
+    },
+    "./address/*": {
+      "types": "./dist/address/*.d.mts",
+      "default": "./dist/address/*.mjs"
+    },
+    "./phone": {
+      "types": "./dist/phone/index.d.mts",
+      "default": "./dist/phone/index.mjs"
+    },
+    "./phone/*": {
+      "types": "./dist/phone/*.d.mts",
+      "default": "./dist/phone/*.mjs"
+    },
     "./text": {
       "types": "./dist/text/index.d.mts",
       "default": "./dist/text/index.mjs"
@@ -130,6 +162,7 @@
     "coverage": "vitest run --project node --project tables --coverage",
     "gen:tables": "tsx scripts/gen-tables.ts",
     "gen:charsets": "tsx scripts/gen-charsets.ts",
+    "gen:phone": "tsx scripts/gen-phone.ts",
     "size": "pnpm run build && size-limit",
     "bench": "tsdown && vitest bench --run --project \"node (bench)\" --reporter=verbose bench/sjis.bench.ts bench/others.bench.ts",
     "bench:functions": "tsdown && node bench/functions-repeat.mjs",
@@ -139,7 +172,7 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint:package": "pnpm run build && publint && attw --pack . --profile esm-only --include-entrypoints ./encoding/encodeSjis ./convert/sjisToUtf8 ./detect/isSjis ./charset/isJisx0208 ./kana/toHiraganaCase ./number/kanjiToNumber ./date/parseWareki ./date/toWareki ./text/base64Encode",
+    "lint:package": "pnpm run build && publint && attw --pack . --profile esm-only --include-entrypoints ./encoding/encodeSjis ./convert/sjisToUtf8 ./detect/isSjis ./charset/isJisx0208 ./kana/toHiraganaCase ./number/kanjiToNumber ./date/parseWareki ./date/toWareki ./id/isMyNumber ./address/formatPostalCode ./phone/formatPhoneNumber ./text/base64Encode",
     "spell": "cspell --no-progress --gitignore --dot .",
     "changeset": "changeset",
     "version-packages": "changeset version",
@@ -156,18 +189,18 @@
     "encoding-japanese": "2.5.0",
     "esbuild": "^0.28.2",
     "lefthook": "2.3.3",
-    "oxfmt": "0.84.0",
-    "oxlint": "1.99.0",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0",
     "playwright": "^1.66.1",
     "publint": "0.3.25",
     "size-limit": "^14.3.0",
-    "tsdown": "^0.23.12",
-    "tsrs": "7.1.0-rc.5",
-    "tsx": "^4.23.16",
+    "tsdown": "^0.23.13",
+    "tsrs": "7.1.0",
+    "tsx": "^4.23.18",
     "vitest": "^5.1.2"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.31.0"
 }

@@ -1,0 +1,31 @@
+name: Holidays
+
+# 内閣府の祝日の資料が、リポジトリの控えから変わっていないかを毎月確かめる。
+# 翌年の祝日は 2 月に載る。失敗したときの直し方は README の「開発」にある
+on:
+  schedule:
+    # 毎月 5 日の 09:23（日本時間）。正時は混むのでずらす
+    - cron: '23 0 5 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # .prototools で固定した Node と pnpm を proto で入れる
+      - uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
+        with:
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsx scripts/check-holidays.ts

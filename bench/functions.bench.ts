@@ -98,7 +98,41 @@ const dates = lazy(() =>
     return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
   }),
 );
+const today = { year: 2026, month: 4, day: 1 };
+const births = lazy(() =>
+  dates().map((d) => ({ year: 1926 + (d.year % 100), month: d.month, day: Math.min(d.day, 28) })),
+);
+const recentDates = lazy(() =>
+  dates().map((d) => ({ year: 1956 + (d.year % 90), month: d.month, day: Math.min(d.day, 28) })),
+);
+const times = lazy(() =>
+  Array.from({ length: BATCH }, (_, i) =>
+    M.formatTime({ dayOffset: i % 2, hour: i % 24, minute: i % 60 }),
+  ),
+);
 const warekiStrings = lazy(() => dates().map((d) => M.toWareki(d)));
+/** 検査用数字を 0〜9 から探して付ける（番号を作る関数は公開していないため） */
+function checkDigit(isValid: (digit: string) => boolean): string {
+  let d = 0;
+  while (!isValid(String(d))) d++;
+  return String(d);
+}
+const phoneNumbers = lazy(() =>
+  numbers().map((n) => `0223${String(20 + (n % 20))}${String(n).padStart(4, '0').slice(-4)}`),
+);
+const myNumbers = lazy(() =>
+  numbers().map((n) => {
+    const base = String(n).padStart(12, '0').slice(1);
+    return base + checkDigit((d) => M.isMyNumber(base + d));
+  }),
+);
+const corporateNumbers = lazy(() =>
+  numbers().map((n) => {
+    const base = String(n).padStart(12, '0');
+    return checkDigit((d) => M.isCorporateNumber(d + base)) + base;
+  }),
+);
+const invoiceNumbers = lazy(() => corporateNumbers().map((s) => `T${s}`));
 
 // 表の構築（初回コスト）を測定から除くため、先に 1 回ずつ呼ぶ
 M.decodeSjis(sjis);
@@ -207,6 +241,56 @@ const groups: [string, Case[]][] = [
     [
       ['parseWareki', '和暦 1 万件', () => warekiStrings().map(M.parseWareki), true],
       ['toWareki', '年月日 1 万件', () => dates().map((d) => M.toWareki(d)), true],
+      ['fiscalYear', '年月日 1 万件', () => dates().map((d) => M.fiscalYear(d)), true],
+      ['fiscalQuarter', '年月日 1 万件', () => dates().map((d) => M.fiscalQuarter(d)), true],
+      ['ageAt', '年月日 1 万件', () => births().map((d) => M.ageAt(d, today)), true],
+      ['schoolGrade', '年月日 1 万件', () => births().map((d) => M.schoolGrade(d, today)), true],
+      ['holidayName', '年月日 1 万件', () => recentDates().map(M.holidayName), true],
+      ['isHoliday', '年月日 1 万件', () => recentDates().map(M.isHoliday), true],
+      ['isBusinessDay', '年月日 1 万件', () => recentDates().map((d) => M.isBusinessDay(d)), true],
+      [
+        'addBusinessDays',
+        '5 営業日後を 1 万件',
+        () => recentDates().map((d) => M.addBusinessDays(d, 5)),
+        true,
+      ],
+      [
+        'countBusinessDays',
+        '1955〜2050 年',
+        () =>
+          M.countBusinessDays({ year: 1955, month: 1, day: 1 }, { year: 2050, month: 12, day: 31 }),
+        true,
+      ],
+      ['parseTime', '時刻 1 万件', () => times().map(M.parseTime), true],
+      [
+        'formatTime',
+        '時刻 1 万件',
+        () =>
+          times().map((_, i) => M.formatTime({ dayOffset: i % 2, hour: i % 24, minute: i % 60 })),
+        true,
+      ],
+    ],
+  ],
+  [
+    'phone',
+    [['formatPhoneNumber', '固定電話 1 万件', () => phoneNumbers().map(M.formatPhoneNumber), true]],
+  ],
+  [
+    'id',
+    [
+      ['isMyNumber', '番号 1 万件', () => myNumbers().every((s) => M.isMyNumber(s)), true],
+      [
+        'isCorporateNumber',
+        '番号 1 万件',
+        () => corporateNumbers().every((s) => M.isCorporateNumber(s)),
+        true,
+      ],
+      [
+        'isInvoiceNumber',
+        '番号 1 万件',
+        () => invoiceNumbers().every((s) => M.isInvoiceNumber(s)),
+        true,
+      ],
     ],
   ],
   [

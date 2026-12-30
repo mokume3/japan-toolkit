@@ -1,6 +1,7 @@
 import { assertString } from '../_internal/bytes';
+import { daysInMonth } from '../_internal/calendar';
 import { charValue, parseKanjiNumber } from '../_internal/kanji-number';
-import { daysInMonth, ERAS } from '../_internal/wareki';
+import { ERAS } from '../_internal/wareki';
 import type { WarekiDate } from '../types';
 
 /** 空白（U+0020・U+3000）を読み飛ばして次の位置を返す */

@@ -1,6 +1,6 @@
 # japan-toolkit
 
-JavaScript で日本に関わるデータを扱うユーティリティ関数集です。文字コードの変換・判定（[encoding.js](https://github.com/polygonplanet/encoding.js)（`encoding-japanese` 2.5.0）と同じ出力）、かな・全角半角・ローマ字の変換、漢数字、和暦などを、ツリーシェイク可能な関数として提供します。
+JavaScript で日本に関わるデータを扱うユーティリティ関数集です。文字コードの変換・判定（[encoding.js](https://github.com/polygonplanet/encoding.js)（`encoding-japanese` 2.5.0）と同じ出力）、かな・全角半角・ローマ字の変換、漢数字、和暦、年度・満年齢・学年の計算、祝日と営業日、マイナンバーなどの番号の検査、郵便番号・都道府県・電話番号の扱いを、ツリーシェイク可能な関数として提供します。
 
 - 変換の向きごとに独立した関数（`encodeSjis`、`decodeEucjp` など）。使った関数だけがバンドルに入ります。
 - encoding.js との出力一致を、全コード空間の全数テストで確認します。テストスイートは Chromium・Firefox・WebKit の実ブラウザと Node 20.19 で CI 実行する構成です。
@@ -27,7 +27,7 @@ import { encodeSjis } from 'japan-toolkit/encoding'; // 分類ごとの入口
 import { encodeSjis } from 'japan-toolkit/encoding/encodeSjis'; // 関数ごとの入口
 ```
 
-分類は `encoding`・`convert`・`detect`・`charset`・`kana`・`number`・`date`・`text` の 8 つです（[関数一覧](#関数一覧)）。
+分類は `encoding`・`convert`・`detect`・`charset`・`kana`・`number`・`date`・`id`・`address`・`phone`・`text` の 11 個です（[関数一覧](#関数一覧)）。
 
 ### SJIS の CSV を生成する
 
@@ -86,6 +86,19 @@ const text = enc === 'SJIS' ? decodeSjis(bytes) : decodeUtf8(bytes);
 | UTF-16LE                   | `encodeUtf16le(str)`         | `decodeUtf16le(bytes)` |
 
 `options.fallback` は、変換先にない文字の扱いです。既定では `?` に置き換えます。`'html-entity'`（`&#8364;`）、`'html-entity-hex'`（`&#x20ac;`）、`'ignore'`（捨てる）、`'error'`（例外を投げる）を指定できます。
+
+`findUnencodable(str, encoding)` は、指定した文字コード（`'SJIS'`・`'EUCJP'`・`'JIS'`）で表せない文字と、その位置を返します。書き出す前に、使えない文字を入力欄で知らせるときに使います。
+
+```ts
+import { findUnencodable } from 'japan-toolkit/encoding';
+
+findUnencodable('寿司🍣です', 'SJIS'); // [{ char: '🍣', index: 2 }]
+findUnencodable('髙橋①', 'SJIS'); // []
+```
+
+- 結果は、`encodeSjis` などが既定で `?` に置き換える文字と一致します。Shift_JIS は Windows-31J 相当なので、`髙` や `①` は表せる文字です。JIS X 0208 に限るときは `isJisx0208` を使います。
+- `index` は UTF-16 の単位なので、`str.slice` や入力欄の選択範囲にそのまま渡せます。
+- 型は `UnencodableTarget`（文字コード）と `UnencodableChar`（結果の 1 件）です。
 
 ### convert: バイト列のまま文字コードを変える
 
@@ -258,6 +271,17 @@ romajiToKana('ra-men'); // 'らーめん'
 romajiToKana('2024-11-30'); // '2024-11-30'
 ```
 
+`normalizeFurigana(str)` は、フリガナの入力の揺れを直します。半角カナとひらがなを全角カタカナにし、単独の濁点（`カ゛`）を直前の文字とまとめ、空白の並びを全角スペース 1 つにして、前後の空白を取ります。漢字・英数字・記号は変えないので、使えない文字が残っていないかは、続けて `isKatakana` で調べます。
+
+```ts
+import { isKatakana } from 'japan-toolkit/charset';
+import { normalizeFurigana } from 'japan-toolkit/kana';
+
+normalizeFurigana('ﾔﾏﾀﾞ たろう'); // 'ヤマダ　タロウ'
+normalizeFurigana('ヤマタ゛'); // 'ヤマダ'
+isKatakana(normalizeFurigana('山田 たろう'), { allow: '　' }); // false
+```
+
 ### number: 漢数字と数値の変換
 
 `japan-toolkit/number`（例: `japan-toolkit/number/kanjiToNumber`）
@@ -284,14 +308,29 @@ numberToKanji(12000, { style: 'daiji' }); // '壱萬弐阡'
 
 `numberToKanji` の `style` は 3 つです。`'unit'` は単位を使う書き方（既定）、`'positional'` は数字を並べる書き方、`'daiji'` は大字です。変えられるのは 0 以上 `Number.MAX_SAFE_INTEGER` 以下の整数で、範囲外の数は `RangeError` を投げます。戻り値は `kanjiToNumber` で同じ数に戻ります。オプションの型は `NumberToKanjiOptions` です。
 
-### date: 和暦と西暦の変換
+### date: 和暦・年度・満年齢・学年・祝日・営業日・時刻
 
 `japan-toolkit/date`（例: `japan-toolkit/date/parseWareki`）
 
-| 関数                       | 内容                | 例                                                                      |
-| -------------------------- | ------------------- | ----------------------------------------------------------------------- |
-| `parseWareki(str)`         | 和暦 → 西暦の年月日 | `parseWareki('令和6年11月29日')` → `{ year: 2024, month: 11, day: 29 }` |
-| `toWareki(date, options?)` | 西暦の年月日 → 和暦 | `toWareki({ year: 2024, month: 11, day: 29 })` → `'令和6年11月29日'`    |
+| 関数                                      | 内容                    | 例                                                                                              |
+| ----------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
+| `parseWareki(str)`                        | 和暦 → 西暦の年月日     | `parseWareki('令和6年11月29日')` → `{ year: 2024, month: 11, day: 29 }`                         |
+| `toWareki(date, options?)`                | 西暦の年月日 → 和暦     | `toWareki({ year: 2024, month: 11, day: 29 })` → `'令和6年11月29日'`                            |
+| `fiscalYear(date, options?)`              | 年度                    | `fiscalYear({ year: 2026, month: 3, day: 31 })` → `2025`                                        |
+| `fiscalQuarter(date, options?)`           | 四半期（1〜4）          | `fiscalQuarter({ year: 2026, month: 3 })` → `4`                                                 |
+| `ageAt(birth, on, options?)`              | 満年齢                  | `ageAt({ year: 2000, month: 4, day: 1 }, { year: 2020, month: 4, day: 1 })` → `20`              |
+| `schoolGrade(birth, on)`                  | 学年                    | `schoolGrade({ year: 2019, month: 4, day: 1 }, { year: 2026, month: 4, day: 1 })` → `'小2'`     |
+| `holidayName(date)`                       | 祝日の名前              | `holidayName({ year: 2026, month: 5, day: 5 })` → `'こどもの日'`                                |
+| `isHoliday(date)`                         | 祝日かの判定            | `isHoliday({ year: 2026, month: 5, day: 7 })` → `false`                                         |
+| `isBusinessDay(date, options?)`           | 営業日かの判定          | `isBusinessDay({ year: 2026, month: 5, day: 7 })` → `true`                                      |
+| `addBusinessDays(date, days, options?)`   | 何営業日か後（前）の日  | `addBusinessDays({ year: 2026, month: 5, day: 1 }, 3)` → `{ year: 2026, month: 5, day: 11 }`    |
+| `countBusinessDays(start, end, options?)` | 期間の中の営業日数      | `countBusinessDays({ year: 2026, month: 5, day: 1 }, { year: 2026, month: 5, day: 31 })` → `18` |
+| `parseTime(str)`                          | 24 時を超える時刻を読む | `parseTime('25:30')` → `{ dayOffset: 1, hour: 1, minute: 30 }`                                  |
+| `formatTime(time)`                        | 24 時を超える時刻を書く | `formatTime({ dayOffset: 1, hour: 1, minute: 30 })` → `'25:30'`                                 |
+
+日付は `{ year, month, day }` で渡します（月は 1〜12）。`Date` は時差で日付がずれるので受け取らず、「今日」を省略時の値にもしません。
+
+#### 和暦
 
 `parseWareki` は、年月日の書き方（「令和6年11月29日」）と、区切りを使う書き方（「R6.11.29」）を読みます。区切りは `.`・`/`・`-` とその全角です。1 つの日付の中では同じ区切りを使います（`R6.11/29` は読めません）。月と日は省けます（年だけの書き方は年月日の形だけ）。元号は漢字（令和）・1 文字（㋿）・略字（`R`。半角・全角、大文字・小文字）のどれでも書けます。数は算用数字・全角数字・漢数字のどれでもよく、年は「元年」と「1年」のどちらも 1 年です。部分の間には空白を入れられます。戻り値は `{ year, month, day }` で、書かれていない月・日は `undefined` です。読めない書き方は `null` を返し、文字列でない値は `TypeError` を投げます。
 
@@ -307,6 +346,8 @@ parseWareki('平成元年1月7日'); // null
 toWareki({ year: 2024, month: 11, day: 29 }); // '令和6年11月29日'
 toWareki({ year: 2019 }); // '令和元年'
 toWareki({ year: 2024, month: 11, day: 29 }, { numerals: 'kanji' }); // '令和六年十一月二十九日'
+toWareki({ year: 2024, month: 11, day: 29 }, { format: 'letter' }); // 'R6.11.29'
+toWareki({ year: 2024, month: 11, day: 29 }, { format: 'symbol' }); // '㋿6年11月29日'
 ```
 
 元号の境目の扱いは次のとおりです。
@@ -316,24 +357,182 @@ toWareki({ year: 2024, month: 11, day: 29 }, { numerals: 'kanji' }); // '令和�
 - 明治 5 年（1872 年）以前は旧暦なので、月日のある書き方（「明治5年12月2日」）は読めず、`null` を返します。`toWareki` も、1873 年より前の月日には `RangeError` を投げます。
 - 西暦にして 9999 年を超える日付は `null` です。
 
-`toWareki` は、元号が変わる日は新しい元号で書きます。月日がないときは、その年（月）の終わりの日の元号で書きます（2019 年は令和元年、2019 年 4 月は平成 31 年 4 月）。`year` は 1868 以上 9999 以下で、戻り値は `parseWareki` で同じ年月日に戻ります。`options` は次の 2 つです。
+`toWareki` は、元号が変わる日は新しい元号で書きます。月日がないときは、その年（月）の終わりの日の元号で書きます（2019 年は令和元年、2019 年 4 月は平成 31 年 4 月）。`year` は 1868 以上 9999 以下で、戻り値は `parseWareki` で同じ年月日に戻ります。`options` は次の 3 つです。
 
-| オプション | 値                            | 内容                                                              |
-| ---------- | ----------------------------- | ----------------------------------------------------------------- |
-| `numerals` | `'arabic'`（既定）・`'kanji'` | 数を算用数字で書くか、漢数字で書くか                              |
-| `gannen`   | `true`（既定）・`false`       | `true` なら年が 1 のとき「元年」と書く。`false` なら「1年」と書く |
+| オプション | 値                                       | 内容                                                                                                             |
+| ---------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `numerals` | `'arabic'`（既定）・`'kanji'`            | 数を算用数字で書くか、漢数字で書くか                                                                             |
+| `format`   | `'name'`（既定）・`'letter'`・`'symbol'` | 令和6年11月29日・R6.11.29・㋿6年11月29日 のどれで書くか。`'letter'` で年だけのときは R6年                        |
+| `gannen`   | `true`（既定）・`false`                  | `true` なら年が 1 のとき「元年」と書く。`false` なら「1年」と書く。`format` が `'letter'` のときの既定は `false` |
 
 `date` が範囲の外やない日付のときは `RangeError`、型が違うときは `TypeError` を投げます。`options` がオブジェクトでない値や `null` のときは、既定の値で書きます。型は `WarekiDate` と `ToWarekiOptions` です。
+
+#### 年度・満年齢・学年
+
+```ts
+import { ageAt, fiscalQuarter, fiscalYear, schoolGrade } from 'japan-toolkit/date';
+
+fiscalYear({ year: 2026, month: 3, day: 31 }); // 2025
+fiscalYear({ year: 2026, month: 9 }, { startMonth: 10 }); // 2025
+fiscalQuarter({ year: 2026, month: 4 }); // 1
+
+ageAt({ year: 2000, month: 4, day: 1 }, { year: 2020, month: 3, day: 31 }); // 19
+ageAt({ year: 2000, month: 4, day: 1 }, { year: 2020, month: 3, day: 31 }, { reckoning: 'legal' }); // 20
+
+schoolGrade({ year: 2019, month: 4, day: 1 }, { year: 2026, month: 4, day: 1 }); // '小2'
+schoolGrade({ year: 2019, month: 4, day: 2 }, { year: 2026, month: 4, day: 1 }); // '小1'
+schoolGrade({ year: 2019, month: 4, day: 2 }, { year: 2026, month: 3, day: 31 }); // null
+```
+
+- **年度**は、始まりの月を含む年で呼びます。始まりの月は `startMonth`（既定は 4）で変えられます。`day` は省けます。
+- **満年齢**は、既定では誕生日に増えます。画面に出す年齢や年齢制限には、これを使います。法律上は誕生日の前日が終わる時に歳を取るので、条文の「〜歳に達した日」は誕生日の前日です。この日から次の年齢とするときは `{ reckoning: 'legal' }` を渡します。2 月 29 日生まれは、平年では 3 月 1 日（`'legal'` では 2 月 28 日）に増えます。
+- **学年**は `'小1'`〜`'高3'` で、その外は `null` です。4 月 1 日生まれは早生まれで、前の学年に入ります。中学校を出てすぐ高校に入り、留年や飛び級をしないものとして求めます。
+- 満年齢と学年は、基準の日（`on`）が生まれた日より前だと `RangeError` を投げます。未来の生年月日が入力されうるときは、先に確かめてください。
+
+`year` は 1 以上 9999 以下です。範囲の外やない日付のときは `RangeError`、型が違うときは `TypeError` を投げます。
+
+#### 祝日
+
+```ts
+import { holidayName, isHoliday } from 'japan-toolkit/date';
+
+holidayName({ year: 2026, month: 5, day: 5 }); // 'こどもの日'
+holidayName({ year: 2026, month: 5, day: 6 }); // '休日'
+holidayName({ year: 2026, month: 5, day: 7 }); // null
+isHoliday({ year: 2026, month: 9, day: 22 }); // true
+```
+
+祝日法の決まりから計算します。振替休日と国民の休日は `'休日'` です。土曜・日曜は、祝日でなければ `null`・`false` になります。
+
+- 扱うのは 1955〜2050 年です。範囲の外は、祝日がないことと区別できるように `RangeError` を投げます。
+- 春分の日と秋分の日は、前年 2 月の官報で正式に決まります。それより先の年は、計算で求めた推定値です。
+- 将来の法改正は反映されません。改正があったときは、新しい版で対応します。
+- 名前は内閣府の資料と同じです。ただし 2019 年 10 月 14 日は、資料の「体育の日（スポーツの日）」ではなく、当時の名前の `'体育の日'` を返します。
+
+出典: 内閣府「[国民の祝日について](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html)」（2026 年 12 月 30 日に取得した 1955〜2027 年の全日付で、計算の結果が一致することをテストで確かめています）。
+
+#### 営業日
+
+```ts
+import { addBusinessDays, countBusinessDays, isBusinessDay } from 'japan-toolkit/date';
+
+isBusinessDay({ year: 2026, month: 5, day: 6 }); // false
+addBusinessDays({ year: 2026, month: 5, day: 1 }, 3); // { year: 2026, month: 5, day: 11 }
+addBusinessDays({ year: 2026, month: 5, day: 7 }, -1); // { year: 2026, month: 5, day: 1 }
+countBusinessDays({ year: 2026, month: 5, day: 1 }, { year: 2026, month: 5, day: 31 }); // 18
+
+// 年末年始の休みを足す
+const isClosed = ({ month, day }) => (month === 12 && day >= 29) || (month === 1 && day <= 3);
+addBusinessDays({ year: 2026, month: 12, day: 28 }, 1, { isClosed }); // { year: 2027, month: 1, day: 4 }
+
+// 休みに当たったら翌営業日にする
+const date = { year: 2026, month: 5, day: 3 };
+const payday = isBusinessDay(date) ? date : addBusinessDays(date, 1); // 2026 年 5 月 7 日
+```
+
+- `addBusinessDays` は、`date` の次の日から数えます。0 を渡すと、休みの日でも同じ日を返します。
+- `countBusinessDays` は、最初と最後の両方の日を含めます（Excel の `NETWORKDAYS` と同じ）。
+
+| オプション       | 値                          | 内容                                                                             |
+| ---------------- | --------------------------- | -------------------------------------------------------------------------------- |
+| `closedWeekdays` | 曜日の配列。既定は `[0, 6]` | 毎週の休みの曜日。0 が日曜、6 が土曜。土曜も営業するなら `[0]`                   |
+| `isClosed`       | 日付を受け取る関数          | ほかの休みの日に `true` を返す。`false` を返しても、祝日と曜日の休みは変わらない |
+
+扱う範囲は祝日と同じ 1955〜2050 年で、計算の途中で外に出たときも `RangeError` を投げます。
+
+#### 24 時を超える時刻
+
+```ts
+import { formatTime, parseTime } from 'japan-toolkit/date';
+
+parseTime('25:30'); // { dayOffset: 1, hour: 1, minute: 30 }
+parseTime('９時５分'); // { dayOffset: 0, hour: 9, minute: 5 }
+parseTime('48:00'); // null
+formatTime({ dayOffset: 1, hour: 1, minute: 30 }); // '25:30'
+formatTime({ dayOffset: 0, hour: 9, minute: 5 }); // '09:05'
+```
+
+深夜営業や放送で使う `25:30` を、翌日の 1 時 30 分として読み書きします。`dayOffset` は当日が 0、翌日が 1 です。読めるのは `25:30`・`25時30分`・`25時` の形で、`47:59` までです。全角の数字とコロン、部分の間の空白も読みます。秒や「午後」の付いたものなど、読めない書き方は `null` を返します。
+
+### id: マイナンバー・法人番号・インボイス登録番号の検査
+
+`japan-toolkit/id`（例: `japan-toolkit/id/isMyNumber`）
+
+| 関数                     | `true` になる文字列                              |
+| ------------------------ | ------------------------------------------------ |
+| `isMyNumber(str)`        | 半角数字 12 桁で、末尾の検査用数字が合う         |
+| `isCorporateNumber(str)` | 半角数字 13 桁で、先頭の検査用数字が合う         |
+| `isInvoiceNumber(str)`   | `T` と半角数字 13 桁の形（検査用数字は調べない） |
+
+フォームに入力された番号の打ち間違いを見つけるための関数です。`true` は「形と検算が合う」という意味で、番号が実在するかは確かめません。
+
+```ts
+import { isCorporateNumber, isInvoiceNumber, isMyNumber } from 'japan-toolkit/id';
+
+isMyNumber('123456789018'); // true
+isMyNumber('123456789012'); // false
+isCorporateNumber('7000012050002'); // true
+isInvoiceNumber('T7000012050002'); // true
+```
+
+- 全角数字・空白・ハイフン・小文字の `t` は `false` です。全角や区切りを許すときは、`toHankakuCase(input).replace(/[\s\-\u2010-\u2015\u2212ーｰ]/g, '')` のように直してから渡し、直した文字列のほうを保存します（`toHankakuCase` は `japan-toolkit/kana` にあります）。日本語入力では、ハイフンの代わりに長音「ー」やマイナス「−」が入りやすいので、それらも除きます。小文字の `t` も許すときは、さらに `.toUpperCase()` を付けます。
+- 文字列でない値は `TypeError` を投げます。マイナンバーは 0 で始まることがあり、数値にすると先頭の 0 が消えるためです。
+- 1 桁の打ち間違いのうち、`isMyNumber` は約 1.7%、`isCorporateNumber` は約 2.1% を見逃します（乱数で作った番号 2 万件ずつで計測）。法人番号は、先頭以外の桁の 0 と 9 の打ち間違いを見つけられません。
+- `isInvoiceNumber` は形だけを調べます。個人事業者などの番号に検査用数字があるとは、国税庁の説明に書かれていないためです。相手が法人と分かっているときは、`isCorporateNumber(str.slice(1))` でも調べられます。
+
+### address: 郵便番号と都道府県
+
+`japan-toolkit/address`（例: `japan-toolkit/address/formatPostalCode`）
+
+| 関数                     | 内容                                  | 例                                                                             |
+| ------------------------ | ------------------------------------- | ------------------------------------------------------------------------------ |
+| `formatPostalCode(str)`  | 郵便番号を `123-4567` の形にする      | `formatPostalCode('〒１２３４５６７')` → `'123-4567'`                          |
+| `splitPrefecture(str)`   | 住所の先頭から都道府県を切り出す      | `splitPrefecture('京都府京都市')` → `{ prefecture: '京都府', rest: '京都市' }` |
+| `prefectureToCode(name)` | 都道府県の名前 → コード（JIS X 0401） | `prefectureToCode('東京都')` → `'13'`                                          |
+| `codeToPrefecture(code)` | コード → 都道府県の名前               | `codeToPrefecture('13')` → `'東京都'`                                          |
+
+どの関数も、読めない書き方や当たらない値には `null` を返し、文字列でない値には `TypeError` を投げます。
+
+- `formatPostalCode` は、全角数字、先頭の `〒`、前後の空白、ハイフンの揺れ（`－`・`−`・`ー` など）やハイフンなしを読みます。後ろに住所が続くものは読めません。番号が実在するかは調べません。
+- `splitPrefecture` は、正式な名前（「東京都」）で始まるときだけ切り出します。「東京」のような略した名前や、都道府県を省いた住所は `null` です。
+- 都道府県コードは `'01'`〜`'47'` の 2 桁の文字列です。数値にすると先頭の 0 が消えるので受け取りません。型は `Prefecture`・`PrefectureCode` です。
+
+### phone: 電話番号
+
+`japan-toolkit/phone`（例: `japan-toolkit/phone/formatPhoneNumber`）
+
+| 関数                     | 内容                                 | 例                                                                |
+| ------------------------ | ------------------------------------ | ----------------------------------------------------------------- |
+| `formatPhoneNumber(str)` | 電話番号を `03-1234-5678` の形にする | `formatPhoneNumber('０９０１２３４５６７８')` → `'090-1234-5678'` |
+
+```ts
+import { formatPhoneNumber } from 'japan-toolkit/phone';
+
+formatPhoneNumber('0223221234'); // '0223-22-1234'
+formatPhoneNumber('022-322-1234'); // '0223-22-1234'
+formatPhoneNumber('+81 3-1234-5678'); // '03-1234-5678'
+formatPhoneNumber('0120123456'); // '0120-123-456'
+formatPhoneNumber('03-1234-5678 内線12'); // null
+```
+
+- 携帯電話（`060`・`070`・`080`・`090`）、`050`、`0120`、`0800`、`0570`、`0990`、固定電話を読みます。
+- 全角、空白、ハイフンの揺れ、かっこ、区切りなし、先頭の `+81` を読みます。区切りの位置は調べず、間違っていれば直します。
+- 読めないものは `null` を返します。桁数の違うもの、内線の付いたもの、`110` などの 3 桁の番号、機器用の `020`、総務省の資料にない局番（`03`・`06` を除く）です。文字列でない値には `TypeError` を投げます。
+- 番号が実際に使われているかは調べません。
+- 固定電話の市外局番は、総務省「[電気通信番号指定状況](https://www.soumu.go.jp/main_sosiki/joho_tsusin/top/tel_number/number_shitei.html)」（令和 8 年 12 月 1 日時点の公開分）を加工した表で決めます。
 
 ### text: URL・Base64 とその他
 
 `japan-toolkit/text`（例: `japan-toolkit/text/urlEncode`）
 
-| 関数                                        | 内容                                       | 例                                                 |
-| ------------------------------------------- | ------------------------------------------ | -------------------------------------------------- |
-| `urlEncode(bytes)` / `urlDecode(str)`       | バイト列とパーセントエンコード文字列の変換 | `urlEncode(encodeSjis('日本'))` → `'%93%FA%96%7B'` |
-| `base64Encode(bytes)` / `base64Decode(str)` | バイト列と Base64 文字列の変換             | `base64Encode(encodeUtf8('あ'))` → `'44GC'`        |
-| `stringToCode(str)` / `codeToString(codes)` | 文字列と UTF-16 コード単位の配列の変換     | `stringToCode('あa')` → `[12354, 97]`              |
+| 関数                                        | 内容                                       | 例                                                    |
+| ------------------------------------------- | ------------------------------------------ | ----------------------------------------------------- |
+| `urlEncode(bytes)` / `urlDecode(str)`       | バイト列とパーセントエンコード文字列の変換 | `urlEncode(encodeSjis('日本'))` → `'%93%FA%96%7B'`    |
+| `base64Encode(bytes)` / `base64Decode(str)` | バイト列と Base64 文字列の変換             | `base64Encode(encodeUtf8('あ'))` → `'44GC'`           |
+| `stringToCode(str)` / `codeToString(codes)` | 文字列と UTF-16 コード単位の配列の変換     | `stringToCode('あa')` → `[12354, 97]`                 |
+| `normalizeHyphen(str)`                      | ハイフンに似た文字を半角の `-` にそろえる  | `normalizeHyphen('03−1234－5678')` → `'03-1234-5678'` |
+
+`normalizeHyphen` は、住所・電話番号・番号の欄に使います。長音の `ー`・`ｰ` は、数字の間にあるときだけ `-` にします（`'4ー2ー8 タワー'` → `'4-2-8 タワー'`）。波線（`〜`・`～`）は変えません。文章に使うと、ダッシュ（`――`）も `--` になります。
 
 `TextDecoder` が日本語に対応していない環境向けに、`japan-toolkit/tables` の `installTables()` と、変換表を作れなかったときに投げる `TableUnavailableError` もあります（下記参照）。
 
@@ -341,26 +540,34 @@ toWareki({ year: 2024, month: 11, day: 29 }, { numerals: 'kanji' }); // '令和�
 
 その関数だけを import してバンドル・minify・gzip した後の値です（`pnpm size`、size-limit）。
 
-| 用途                                    |   サイズ |   上限 |
-| --------------------------------------- | -------: | -----: |
-| `encodeSjis` だけ                       |  1.63 KB |   3 KB |
-| `encodeSjis`（関数ごとの入口から）      |  1.64 KB |   3 KB |
-| `decodeSjis` だけ                       |  1.38 KB |   2 KB |
-| `detect` だけ                           |  1.50 KB |   2 KB |
-| `isJisx0208` だけ                       |  1.50 KB |   2 KB |
-| `isJisx0213` だけ                       |  4.75 KB |   6 KB |
-| `sjisToUtf8`（関数ごとの入口から）      |  1.67 KB |   3 KB |
-| `isJisLevel2`（関数ごとの入口から）     |  1.33 KB |   2 KB |
-| `isKatakana`（関数ごとの入口から）      |  0.44 KB |   1 KB |
-| `toHankanaCase`（関数ごとの入口から）   |  0.95 KB |   1 KB |
-| `kanaToRomaji`（関数ごとの入口から）    |  2.05 KB | 2.5 KB |
-| `kanjiToNumber`（関数ごとの入口から）   |  0.63 KB |   1 KB |
-| `parseWareki`（関数ごとの入口から）     |  1.40 KB |   2 KB |
-| `base64Encode`（関数ごとの入口から）    |  0.71 KB |   1 KB |
-| 全関数（`japan-toolkit/tables` を除く） | 18.89 KB |  19 KB |
-| `japan-toolkit/tables`                  | 15.53 KB |  29 KB |
+| 用途                                      |   サイズ |   上限 |
+| ----------------------------------------- | -------: | -----: |
+| `encodeSjis` だけ                         |  1.63 KB |   3 KB |
+| `encodeSjis`（関数ごとの入口から）        |  1.64 KB |   3 KB |
+| `decodeSjis` だけ                         |  1.38 KB |   2 KB |
+| `detect` だけ                             |  1.50 KB |   2 KB |
+| `isJisx0208` だけ                         |  1.50 KB |   2 KB |
+| `isJisx0213` だけ                         |  4.75 KB |   6 KB |
+| `sjisToUtf8`（関数ごとの入口から）        |  1.67 KB |   3 KB |
+| `isJisLevel2`（関数ごとの入口から）       |  1.33 KB |   2 KB |
+| `isKatakana`（関数ごとの入口から）        |  0.44 KB |   1 KB |
+| `toHankanaCase`（関数ごとの入口から）     |  0.95 KB |   1 KB |
+| `kanaToRomaji`（関数ごとの入口から）      |  2.05 KB | 2.5 KB |
+| `kanjiToNumber`（関数ごとの入口から）     |  0.63 KB |   1 KB |
+| `parseWareki`（関数ごとの入口から）       |  1.40 KB |   2 KB |
+| `base64Encode`（関数ごとの入口から）      |  0.71 KB |   1 KB |
+| `ageAt`（関数ごとの入口から）             |  0.57 KB |   1 KB |
+| `holidayName`（関数ごとの入口から）       |  1.33 KB |   2 KB |
+| `addBusinessDays`（関数ごとの入口から）   |  1.71 KB | 2.5 KB |
+| `parseTime`（関数ごとの入口から）         |  0.39 KB |   1 KB |
+| `isMyNumber`（関数ごとの入口から）        |  0.21 KB |   1 KB |
+| `formatPostalCode`（関数ごとの入口から）  |  0.32 KB |   1 KB |
+| `splitPrefecture`（関数ごとの入口から）   |  0.53 KB |   1 KB |
+| `formatPhoneNumber`（関数ごとの入口から） |  1.43 KB |   4 KB |
+| 全関数（`japan-toolkit/tables` を除く）   | 23.79 KB |  24 KB |
+| `japan-toolkit/tables`                    | 15.54 KB |  29 KB |
 
-変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。
+文字コードの変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。
 
 ## `TextDecoder` が日本語に対応していない環境
 
@@ -401,6 +608,11 @@ pnpm lint:package  # ビルドして publint と arethetypeswrong で公開物�
   4. `pnpm test` で、ずれの検出テスト（`test/structure.test.ts`）と例のテストが通ることを確かめる
 - 利用者に影響する変更には `pnpm changeset` で変更内容を書き添えます。
 - テストは乱数のバイト列でも encoding.js と出力を照らし合わせます。通常は種が固定ですが、`.github/workflows/fuzz.yml` が毎晩、違う種で件数を 200 倍にして走らせます。失敗したときは、ジョブの概要に出るコマンド（`MOJI_FUZZ_SEED` と `MOJI_FUZZ_SCALE` を付けて vitest を実行する）で同じ入力を再現できます。
+- 固定電話の市外局番の表は、リリースの前に総務省の「[電気通信番号指定状況](https://www.soumu.go.jp/main_sosiki/joho_tsusin/top/tel_number/number_shitei.html)」を見て、固定電話の Excel の日付が `scripts/data/phone-areas.txt` の先頭と違っていれば作り直します。Excel 9 個を作業用のフォルダに置き、`scripts/extract-phone-areas.py`（使い方はファイルの先頭）と `pnpm gen:phone` を順に実行します。
+- 祝日の計算は、内閣府の資料の控え（`scripts/data/syukujitsu.csv`）と `test/holiday-data.test.ts` で照合します。`.github/workflows/holidays.yml` が毎月 5 日に資料を取り直し、控えと違えば失敗します（翌年の祝日は 2 月に載ります）。失敗したら、次の順に直します。
+  1. `pnpm exec tsx scripts/check-holidays.ts --write` で控えを新しくし、README の取得日と範囲を直す
+  2. `pnpm test` が通れば、計算は正しいので控えだけをコミットする。公開は要らない
+  3. 通らなければ、`src/_internal/holiday.ts` の規則を直し、変更記録を添えて公開する
 - 依存の更新は Dependabot が毎週月曜に PR で届けます（公開から 3 日たった版だけ）。`encoding-japanese` は出力を合わせる基準の版なので対象外です。
 
 ### リリース
