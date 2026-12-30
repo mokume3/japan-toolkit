@@ -1,14 +1,17 @@
 {
   "name": "japan-toolkit",
   "version": "0.0.0",
-  "description": "JavaScript で日本に関わるデータを扱うユーティリティ関数集。文字コード変換・判定（encoding.js と同じ出力）、かな・全角半角・ローマ字変換、漢数字、和暦などを、ツリーシェイク可能な関数として提供",
+  "description": "JavaScript で日本に関わるデータを扱うユーティリティ関数集。文字コード変換・判定（encoding.js と同じ出力）、かな・全角半角・ローマ字変換、漢数字、和暦、年度・満年齢・学年の計算、祝日・営業日、マイナンバーなどの番号の検査、郵便番号・都道府県・電話番号の扱いを、ツリーシェイク可能な関数として提供",
   "keywords": [
+    "business-day",
     "corporate-number",
     "encoding",
     "encoding-japanese",
     "euc-jp",
+    "fiscal-year",
     "hankaku",
     "hiragana",
+    "holiday",
     "iso-2022-jp",
     "japan",
     "japanese",
