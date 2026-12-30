@@ -36,31 +36,36 @@ test.each([
   expect(formatPhoneNumber(s)).toBe(expected);
 });
 
-test('formatPhoneNumber は先頭 6 桁の 10 万通りすべてで、総務省の資料のとおりに区切る', () => {
-  const areas = new Map<string, string>();
-  for (const line of data.split('\n')) {
-    if (line === '' || line.startsWith('#')) continue;
-    const [range, area] = line.split('\t');
-    const [first, last] = range.split('-').map(Number);
-    for (let n = first; n <= last; n++) areas.set(String(n).padStart(6, '0'), area);
-  }
-  expect(areas.size).toBe(41987);
-
-  const wrong: string[] = [];
-  for (let n = 0; n < 100000; n++) {
-    const head = String(n).padStart(6, '0');
-    // 10 桁で固定電話でないもの。区切り方は別のテストで確かめている
-    if (/^0(?:120|570|990)/.test(head)) {
-      if (areas.has(head)) wrong.push(head);
-      continue;
+// 10 万回呼ぶので、カバレッジを測る CI では既定の 5 秒を超える
+test(
+  'formatPhoneNumber は先頭 6 桁の 10 万通りすべてで、総務省の資料のとおりに区切る',
+  { timeout: 60_000 },
+  () => {
+    const areas = new Map<string, string>();
+    for (const line of data.split('\n')) {
+      if (line === '' || line.startsWith('#')) continue;
+      const [range, area] = line.split('\t');
+      const [first, last] = range.split('-').map(Number);
+      for (let n = first; n <= last; n++) areas.set(String(n).padStart(6, '0'), area);
     }
-    // 03・06 で始まる市外局番はほかにないので、表にない局番でも区切る
-    const area = areas.get(head) ?? /^0[36]/.exec(head)?.[0];
-    const expected = area === undefined ? null : `${area}-${head.slice(area.length)}-1234`;
-    if (formatPhoneNumber(`${head}1234`) !== expected) wrong.push(head);
-  }
-  expect(wrong).toEqual([]);
-});
+    expect(areas.size).toBe(41987);
+
+    const wrong: string[] = [];
+    for (let n = 0; n < 100000; n++) {
+      const head = String(n).padStart(6, '0');
+      // 10 桁で固定電話でないもの。区切り方は別のテストで確かめている
+      if (/^0(?:120|570|990)/.test(head)) {
+        if (areas.has(head)) wrong.push(head);
+        continue;
+      }
+      // 03・06 で始まる市外局番はほかにないので、表にない局番でも区切る
+      const area = areas.get(head) ?? /^0[36]/.exec(head)?.[0];
+      const expected = area === undefined ? null : `${area}-${head.slice(area.length)}-1234`;
+      if (formatPhoneNumber(`${head}1234`) !== expected) wrong.push(head);
+    }
+    expect(wrong).toEqual([]);
+  },
+);
 
 test.each([
   '090-1234-5678',
