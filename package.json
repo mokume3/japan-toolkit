@@ -189,18 +189,18 @@
     "encoding-japanese": "2.5.0",
     "esbuild": "^0.28.2",
     "lefthook": "2.3.3",
-    "oxfmt": "0.83.0",
-    "oxlint": "1.98.0",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0",
     "playwright": "^1.66.1",
     "publint": "0.3.25",
     "size-limit": "^14.3.0",
-    "tsdown": "^0.23.10",
-    "tsrs": "7.1.0-rc.5",
-    "tsx": "^4.23.16",
+    "tsdown": "^0.23.13",
+    "tsrs": "7.1.0",
+    "tsx": "^4.23.18",
     "vitest": "^5.1.2"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.31.0"
 }
