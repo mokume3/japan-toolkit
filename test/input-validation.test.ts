@@ -86,7 +86,7 @@ const stringFns: [string, (x: any) => unknown][] = [
 
 describe('バイト列入力の検査', () => {
   for (const [name, fn] of bytesFns) {
-    test(`${name} は文字列・null・undefined・数値で TypeError`, () => {
+    test(`${name} は文字列・null・undefined・数値・一般オブジェクトで TypeError`, () => {
       expect(() => fn('abc')).toThrow(TypeError);
       expect(() => fn('abc')).toThrow(
         /expected bytes .* but got string\. To convert a string, use encodeUtf8\(str\) or stringToCode\(str\)\./,
@@ -94,6 +94,9 @@ describe('バイト列入力の検査', () => {
       expect(() => fn(null)).toThrow(/but got null/);
       expect(() => fn(undefined)).toThrow(/but got undefined/);
       expect(() => fn(123)).toThrow(/but got number/);
+      for (const obj of [{}, new Date(), /a/, new Map(), new Set([0x41])]) {
+        expect(() => fn(obj)).toThrow(/japan-toolkit: expected bytes/);
+      }
     });
   }
 
@@ -105,6 +108,7 @@ describe('バイト列入力の検査', () => {
 
   test('detect の candidates が配列でなければ TypeError', () => {
     expect(() => detect([0x61], 'SJIS' as any)).toThrow(/detect candidates must be an array/);
+    expect(() => detect(null as any, 'SJIS' as any)).toThrow(/detect candidates must be an array/);
     expect(detect([0x61], ['ASCII'])).toBe('ASCII');
   });
 

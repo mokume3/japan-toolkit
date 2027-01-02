@@ -1,5 +1,5 @@
 import { assertString } from '../_internal/bytes';
-import { matchesAll } from '../_internal/charset/bitset';
+import { matchesAll, readBooleanOption } from '../_internal/charset/bitset';
 import { jisx0208Bitset } from '../_internal/charset/jisx0208';
 import type { JisCharsetOptions } from '../types';
 
@@ -12,7 +12,7 @@ import type { JisCharsetOptions } from '../types';
  * @param options - オプション
  * @param options.asciiForms - `true` のとき、ASCII の範囲の形（`\` や英数字など）も含める
  * @returns すべての文字が JIS X 0208 に含まれれば `true`（空文字列も `true`）
- * @throws {TypeError} `str` が文字列でないとき
+ * @throws {TypeError} `str` が文字列でないとき、`options.asciiForms` が真偽値でないとき
  *
  * @example
  * isJisx0208('山田'); // true
@@ -21,5 +21,6 @@ import type { JisCharsetOptions } from '../types';
  */
 export function isJisx0208(str: string, options?: JisCharsetOptions): boolean {
   assertString(str);
-  return matchesAll(str, jisx0208Bitset(), !!options?.asciiForms);
+  const asciiForms = readBooleanOption(options?.asciiForms, 'asciiForms');
+  return matchesAll(str, jisx0208Bitset(), asciiForms);
 }

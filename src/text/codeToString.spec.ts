@@ -10,3 +10,11 @@ test('codeToString は全 BMP 文字列で一致', () => {
 test('空入力', () => {
   expect(codeToString([])).toBe('');
 });
+
+test('codeToString は配列・配列風でない入力で TypeError を投げる', () => {
+  for (const invalid of [null, undefined, 123, true, 'abc', {}, new Set([0x3042])]) {
+    expect(() => codeToString(invalid as never)).toThrow(
+      /japan-toolkit: expected an array of numbers/,
+    );
+  }
+});

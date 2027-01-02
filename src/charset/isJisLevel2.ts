@@ -1,5 +1,6 @@
 import { assertString } from '../_internal/bytes';
 import { allowSet } from '../_internal/charset/allow';
+import { readBooleanOption } from '../_internal/charset/bitset';
 import {
   jisLevel1Bitset,
   jisLevel2Bitset,
@@ -18,7 +19,7 @@ import type { JisLevel2Options } from '../types';
  * @param options.allow - 含める文字に足す文字（コードポイント単位）
  * @param options.only - `true` のとき、第 1 水準の漢字を含めず、第 2 水準の漢字だけにする
  * @returns すべての文字が第 2 水準までの漢字（`only` のときは第 2 水準の漢字）か `allow` の文字なら `true`（空文字列も `true`）
- * @throws {TypeError} `str` が文字列でないとき、`options.allow` が文字列でないとき
+ * @throws {TypeError} `str` が文字列でないとき、`options.allow` が文字列でないとき、`options.only` が真偽値でないとき
  *
  * @example
  * isJisLevel2('山田凜'); // true
@@ -29,6 +30,7 @@ import type { JisLevel2Options } from '../types';
 export function isJisLevel2(str: string, options?: JisLevel2Options): boolean {
   assertString(str);
   const allow = allowSet(options);
-  if (options?.only) return matchesKanjiLevels(str, jisLevel2Bitset(), undefined, allow);
+  const only = readBooleanOption(options?.only, 'only');
+  if (only) return matchesKanjiLevels(str, jisLevel2Bitset(), undefined, allow);
   return matchesKanjiLevels(str, jisLevel1Bitset(), jisLevel2Bitset(), allow);
 }

@@ -34,19 +34,19 @@ export function assertInteger(value: number, name: string, min: number, max: num
 }
 
 /**
- * 年月（日は書いてあれば）を検査する。範囲より先に、すべての型を調べる。
+ * 年月（日は書いてあれば）を 1 度だけ読み取り、検査して返す。範囲より先に、すべての型を調べる。
  *
  * @param date - 調べる値
  * @param prefix - メッセージで `year` などの前に付ける文字列（日付を 2 つ受け取る関数で、どちらかを示す）
  * @param minYear - 年の下限
  * @param maxYear - 年の上限
  */
-export function assertCalendarMonth(
+export function readCalendarMonth(
   date: CalendarMonth,
   prefix = '',
   minYear = 1,
   maxYear = 9999,
-): void {
+): { year: number; month: number; day: number | undefined } {
   const { year, month, day } = date;
   assertNumber(year, `${prefix}year`);
   assertNumber(month, `${prefix}month`);
@@ -54,6 +54,26 @@ export function assertCalendarMonth(
   assertInteger(year, `${prefix}year`, minYear, maxYear);
   assertInteger(month, `${prefix}month`, 1, 12);
   if (day !== undefined) assertInteger(day, `${prefix}day`, 1, daysInMonth(year, month));
+  return { year, month, day };
+}
+
+/** 年月日を 1 度だけ読み取り、検査して返す。範囲より先に、すべての型を `year`・`month`・`day` の順で調べる */
+export function readCalendarDate(
+  date: CalendarDate,
+  name: string,
+  prefix = `${name}.`,
+  minYear = 1,
+  maxYear = 9999,
+): CalendarDate {
+  assertObject(date, name);
+  const { year, month, day } = date;
+  assertNumber(year, `${prefix}year`);
+  assertNumber(month, `${prefix}month`);
+  assertNumber(day, `${prefix}day`);
+  assertInteger(year, `${prefix}year`, minYear, maxYear);
+  assertInteger(month, `${prefix}month`, 1, 12);
+  assertInteger(day, `${prefix}day`, 1, daysInMonth(year, month));
+  return { year, month, day };
 }
 
 const DAY_MS = 86_400_000;
@@ -77,19 +97,17 @@ export function readStartMonth(startMonth: number | null | undefined): number {
   return month;
 }
 
-function assertCalendarDate(date: CalendarDate, name: string): void {
-  assertObject(date, name);
-  assertNumber(date.day, `${name}.day`);
-  assertCalendarMonth(date, `${name}.`);
-}
-
-/** 生まれた日と基準の日を検査する。基準の日が前にあるのは、引数の順の取り違えとみなす */
-export function assertBirthAndOn(birth: CalendarDate, on: CalendarDate): void {
-  assertCalendarDate(birth, 'birth');
-  assertCalendarDate(on, 'on');
-  if ((on.year - birth.year) * 10000 + monthDay(on) - monthDay(birth) < 0) {
+/** 生まれた日と基準の日を読み取り検査する。基準の日が前にあるのは、引数の順の取り違えとみなす */
+export function readBirthAndOn(
+  birth: CalendarDate,
+  on: CalendarDate,
+): [CalendarDate, CalendarDate] {
+  const b = readCalendarDate(birth, 'birth');
+  const o = readCalendarDate(on, 'on');
+  if ((o.year - b.year) * 10000 + monthDay(o) - monthDay(b) < 0) {
     throw new RangeError('japan-toolkit: on must not be before birth.');
   }
+  return [b, o];
 }
 
 /** 月日を、大小で比べられる 1 つの数にする（4 月 1 日は 401） */

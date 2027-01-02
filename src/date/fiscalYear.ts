@@ -1,4 +1,4 @@
-import { assertCalendarMonth, assertObject, readStartMonth } from '../_internal/calendar';
+import { assertObject, readCalendarMonth, readStartMonth } from '../_internal/calendar';
 import type { CalendarMonth, FiscalYearOptions } from '../types';
 
 /**
@@ -20,6 +20,6 @@ import type { CalendarMonth, FiscalYearOptions } from '../types';
  */
 export function fiscalYear(date: CalendarMonth, options?: FiscalYearOptions): number {
   assertObject(date, 'date');
-  assertCalendarMonth(date);
-  return date.month >= readStartMonth(options?.startMonth) ? date.year : date.year - 1;
+  const { year, month } = readCalendarMonth(date);
+  return month >= readStartMonth(options?.startMonth) ? year : year - 1;
 }

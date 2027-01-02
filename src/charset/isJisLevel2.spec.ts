@@ -76,4 +76,10 @@ test('isJisLevel2 は引数の型が違えば TypeError を投げる', () => {
     expect(() => isJisLevel2('', { allow } as never)).toThrow(TypeError);
     expect(() => isJisLevel2('', { allow, only: true } as never)).toThrow(TypeError);
   }
+  expect(isJisLevel2('山田', { only: null } as never)).toBe(true);
+  for (const only of ['false', 1, 0]) {
+    expect(() => isJisLevel2('山田', { only } as never)).toThrow(
+      /japan-toolkit: only must be a boolean\./,
+    );
+  }
 });

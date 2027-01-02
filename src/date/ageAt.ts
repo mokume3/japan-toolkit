@@ -1,4 +1,4 @@
-import { assertBirthAndOn, daysInMonth, monthDay } from '../_internal/calendar';
+import { daysInMonth, monthDay, readBirthAndOn } from '../_internal/calendar';
 import type { AgeAtOptions, CalendarDate } from '../types';
 
 /**
@@ -23,18 +23,18 @@ import type { AgeAtOptions, CalendarDate } from '../types';
  * ageAt({ year: 2000, month: 4, day: 1 }, { year: 2020, month: 3, day: 31 }, { reckoning: 'legal' }); // 20
  */
 export function ageAt(birth: CalendarDate, on: CalendarDate, options?: AgeAtOptions): number {
-  assertBirthAndOn(birth, on);
+  const [b, o] = readBirthAndOn(birth, on);
   const reckoning = options?.reckoning ?? 'birthday';
   if (reckoning !== 'birthday' && reckoning !== 'legal') {
     throw new TypeError('japan-toolkit: reckoning must be "birthday" or "legal".');
   }
 
-  let today = monthDay(on);
+  let today = monthDay(o);
   if (reckoning === 'legal') {
     // 翌日の年齢を求める。月末の翌日は、次の月の 1 日（12 月の次は 13 月として比べる）
-    today = on.day === daysInMonth(on.year, on.month) ? (on.month + 1) * 100 + 1 : today + 1;
+    today = o.day === daysInMonth(o.year, o.month) ? (o.month + 1) * 100 + 1 : today + 1;
   }
-  const age = on.year - birth.year - (today < monthDay(birth) ? 1 : 0);
+  const age = o.year - b.year - (today < monthDay(b) ? 1 : 0);
   // 13 月 1 日は次の年の 1 月 1 日なので、1 月 1 日生まれだけがその日に歳を取る
-  return today === 1301 && monthDay(birth) === 101 ? age + 1 : age;
+  return today === 1301 && monthDay(b) === 101 ? age + 1 : age;
 }

@@ -1,3 +1,12 @@
+/** 真偽値のオプションを読む。`undefined`・`null` は `false`、真偽値以外は `TypeError` */
+export function readBooleanOption(value: unknown, name: string): boolean {
+  const flag = value ?? false;
+  if (typeof flag !== 'boolean') {
+    throw new TypeError(`japan-toolkit: ${name} must be a boolean.`);
+  }
+  return flag;
+}
+
 /** U+0000〜U+FFFF の各コードポイントを 1 ビットで持つ判定用の表（8,192 バイト） */
 export function createBmpBitset(): Uint8Array {
   return new Uint8Array(8192);

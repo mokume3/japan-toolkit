@@ -1,5 +1,5 @@
 import { assertString } from '../_internal/bytes';
-import { addToBitset, matchesAll } from '../_internal/charset/bitset';
+import { addToBitset, matchesAll, readBooleanOption } from '../_internal/charset/bitset';
 import { JISX0213_ONLY, JISX0213_SEQUENCES } from '../_internal/charset/generated/jis-charsets';
 import { jisx0208Bitset } from '../_internal/charset/jisx0208';
 import { unpackCodePoints } from '../_internal/charset/pack';
@@ -36,7 +36,7 @@ function jisx0213Sets(): Jisx0213Sets {
  * @param options - オプション
  * @param options.asciiForms - `true` のとき、ASCII の範囲の形（`'` など）も含める
  * @returns すべての文字が JIS X 0213 に含まれれば `true`（空文字列も `true`）
- * @throws {TypeError} `str` が文字列でないとき
+ * @throws {TypeError} `str` が文字列でないとき、`options.asciiForms` が真偽値でないとき
  *
  * @example
  * isJisx0213('𠮟'); // true
@@ -45,6 +45,7 @@ function jisx0213Sets(): Jisx0213Sets {
  */
 export function isJisx0213(str: string, options?: JisCharsetOptions): boolean {
   assertString(str);
+  const asciiForms = readBooleanOption(options?.asciiForms, 'asciiForms');
   const { bits, astral, sequences } = jisx0213Sets();
-  return matchesAll(str, bits, !!options?.asciiForms, { astral, sequences });
+  return matchesAll(str, bits, asciiForms, { astral, sequences });
 }

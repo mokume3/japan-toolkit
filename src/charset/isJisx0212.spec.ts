@@ -15,3 +15,12 @@ test('control and space', () => {
     expect(isJisx0212(s)).toBe(false);
   }
 });
+
+test('isJisx0212 は asciiForms が真偽値でなければ TypeError を投げる', () => {
+  expect(isJisx0212('~', { asciiForms: null } as never)).toBe(false);
+  for (const asciiForms of ['false', 1, 0]) {
+    expect(() => isJisx0212('~', { asciiForms } as never)).toThrow(
+      /japan-toolkit: asciiForms must be a boolean\./,
+    );
+  }
+});

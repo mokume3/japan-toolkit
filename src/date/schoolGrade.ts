@@ -1,4 +1,4 @@
-import { assertBirthAndOn, monthDay } from '../_internal/calendar';
+import { monthDay, readBirthAndOn } from '../_internal/calendar';
 import type { CalendarDate, SchoolGrade } from '../types';
 
 /**
@@ -22,10 +22,10 @@ import type { CalendarDate, SchoolGrade } from '../types';
  * schoolGrade({ year: 2019, month: 4, day: 2 }, { year: 2026, month: 3, day: 31 }); // null
  */
 export function schoolGrade(birth: CalendarDate, on: CalendarDate): SchoolGrade | null {
-  assertBirthAndOn(birth, on);
-  const fiscalYear = on.month >= 4 ? on.year : on.year - 1;
+  const [b, o] = readBirthAndOn(birth, on);
+  const fiscalYear = o.month >= 4 ? o.year : o.year - 1;
   // 満 6 歳に達した日（誕生日の前日）の翌日以後の、最初の 4 月 1 日に入学する
-  const entryYear = birth.year + (monthDay(birth) <= 401 ? 6 : 7);
+  const entryYear = b.year + (monthDay(b) <= 401 ? 6 : 7);
   const n = fiscalYear - entryYear; // 小 1 の年度が 0
   if (n < 0 || n > 11) return null;
   if (n < 6) return `小${n + 1}` as SchoolGrade;

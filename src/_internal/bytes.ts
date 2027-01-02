@@ -21,6 +21,14 @@ export function toBytes(input: BytesInput): Uint8Array {
     const v = input as unknown as DataView;
     return new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
   }
+  // length を持たないオブジェクト（{}・Date・Map・Set など）は Uint8Array.from が黙って読むので先に弾く
+  if (typeof (input as ArrayLike<number>).length !== 'number') {
+    throw new TypeError(
+      'japan-toolkit: expected bytes (Uint8Array, ArrayBuffer or an array of numbers) but got ' +
+        tag +
+        '. To convert a string, use encodeUtf8(str) or stringToCode(str).',
+    );
+  }
   return Uint8Array.from(input as ArrayLike<number>);
 }
 
