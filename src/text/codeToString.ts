@@ -11,7 +11,12 @@ import { unitsToString } from '../_internal/bytes';
  * codeToString([0x3042, 0x3044]); // 'あい'
  */
 export function codeToString(code: ArrayLike<number>): string {
-  if (typeof code !== 'object' || code === null || typeof code.length !== 'number') {
+  if (
+    typeof code !== 'object' ||
+    code === null ||
+    typeof code.length !== 'number' ||
+    Object.prototype.toString.call(code) === '[object String]'
+  ) {
     throw new TypeError(
       'japan-toolkit: expected an array of numbers but got ' +
         (code === null ? 'null' : typeof code) +

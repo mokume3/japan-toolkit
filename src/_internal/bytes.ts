@@ -6,10 +6,11 @@ const tagOf = (x: object): string => Object.prototype.toString.call(x);
 export function toBytes(input: BytesInput): Uint8Array {
   if (input instanceof Uint8Array) return input;
   if (typeof input !== 'object' || input === null) {
+    const kind = input === null ? 'null' : typeof input;
+    const hint =
+      kind === 'string' ? ' To convert a string, use encodeUtf8(str) or stringToCode(str).' : '';
     throw new TypeError(
-      'japan-toolkit: expected bytes (Uint8Array, ArrayBuffer or an array of numbers) but got ' +
-        (input === null ? 'null' : typeof input) +
-        '. To convert a string, use encodeUtf8(str) or stringToCode(str).',
+      `japan-toolkit: expected bytes (Uint8Array, ArrayBuffer or an array of numbers) but got ${kind}.${hint}`,
     );
   }
   // 別レルム（vm / iframe）の ArrayBuffer・SharedArrayBuffer も instanceof では判定できないのでタグで見る
@@ -21,12 +22,15 @@ export function toBytes(input: BytesInput): Uint8Array {
     const v = input as unknown as DataView;
     return new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
   }
+  if (tag === '[object String]') {
+    throw new TypeError(
+      'japan-toolkit: expected bytes (Uint8Array, ArrayBuffer or an array of numbers) but got string. To convert a string, use encodeUtf8(str) or stringToCode(str).',
+    );
+  }
   // length を持たないオブジェクト（{}・Date・Map・Set など）は Uint8Array.from が黙って読むので先に弾く
   if (typeof (input as ArrayLike<number>).length !== 'number') {
     throw new TypeError(
-      'japan-toolkit: expected bytes (Uint8Array, ArrayBuffer or an array of numbers) but got ' +
-        tag +
-        '. To convert a string, use encodeUtf8(str) or stringToCode(str).',
+      'japan-toolkit: expected bytes (Uint8Array, ArrayBuffer or an array of numbers) but got an object without length.',
     );
   }
   return Uint8Array.from(input as ArrayLike<number>);
@@ -39,6 +43,15 @@ export function assertString(str: unknown): asserts str is string {
       'japan-toolkit: expected a string but got ' + (str === null ? 'null' : typeof str) + '.',
     );
   }
+}
+
+/** 真偽値のオプションを読む。`undefined`・`null` は `fallback`、真偽値以外は `TypeError` */
+export function readBooleanOption(value: unknown, name: string, fallback = false): boolean {
+  const flag = value ?? fallback;
+  if (typeof flag !== 'boolean') {
+    throw new TypeError(`japan-toolkit: ${name} must be a boolean.`);
+  }
+  return flag;
 }
 
 export interface ByteSink {

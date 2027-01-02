@@ -1,6 +1,5 @@
-import { assertString } from '../_internal/bytes';
+import { assertString, readBooleanOption } from '../_internal/bytes';
 import { allowSet } from '../_internal/charset/allow';
-import { readBooleanOption } from '../_internal/charset/bitset';
 import {
   jisLevel1Bitset,
   jisLevel2Bitset,

@@ -1,5 +1,5 @@
-import { assertString } from '../_internal/bytes';
-import { matchesAll, readBooleanOption } from '../_internal/charset/bitset';
+import { assertString, readBooleanOption } from '../_internal/bytes';
+import { matchesAll } from '../_internal/charset/bitset';
 import { jisx0208Bitset } from '../_internal/charset/jisx0208';
 import type { JisCharsetOptions } from '../types';
 
