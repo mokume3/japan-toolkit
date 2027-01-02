@@ -137,7 +137,7 @@ test.skipIf(typeof window !== 'undefined')(
   },
 );
 
-// かなの種類の判定は範囲の比較だけなので、表を作れない環境でも installTables() なしで動く（README の約束）
+// かなの種類の判定は範囲の比較だけなので、表を作れない環境でも installTables() なしで動く（docs/reference/charset.md の約束）
 test.skipIf(typeof window !== 'undefined')(
   'TextDecoder が日本語に対応していなくても isHiragana・isKatakana・isHankana は動く',
   async () => {

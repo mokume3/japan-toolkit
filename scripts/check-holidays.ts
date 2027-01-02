@@ -37,7 +37,7 @@ if (process.argv.includes('--write')) {
   } else {
     for (const line of removed) console.log(`- ${line}`);
     for (const line of added) console.log(`+ ${line}`);
-    console.error('内閣府の資料が控えと違う。直し方は README の「開発」にある');
+    console.error('内閣府の資料が控えと違う。直し方は .github/CONTRIBUTING.md にある');
     process.exitCode = 1;
   }
 }
