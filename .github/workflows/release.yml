@@ -4,7 +4,7 @@ name: Release
 # リリース PR をマージすると、npm に公開して Git のタグと GitHub のリリースを作る。
 # npm の認証はトークンを置かず、Trusted Publishing（GitHub の OIDC）で行う。
 #
-# 準備（README の「リリース」）が済むまでは動かさない。リポジトリの変数 RELEASE_ENABLED を true にすると動く
+# 準備（.github/CONTRIBUTING.md の「リリース」）が済むまでは動かさない。リポジトリの変数 RELEASE_ENABLED を true にすると動く
 on:
   push:
     branches: [main]
