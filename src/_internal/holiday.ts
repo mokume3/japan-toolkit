@@ -1,12 +1,5 @@
 import type { CalendarDate } from '../types';
-import {
-  assertCalendarMonth,
-  assertNumber,
-  assertObject,
-  fromDays,
-  monthDay,
-  toDays,
-} from './calendar';
+import { fromDays, monthDay, readCalendarDate, toDays } from './calendar';
 
 /** 扱う年。内閣府の資料が 1955 年から、国立天文台の春分・秋分の予想が 2050 年まであり、照合できる */
 export const MIN_YEAR = 1955;
@@ -14,10 +7,8 @@ export const MAX_YEAR = 2050;
 
 /** 祝日を調べられる日付か検査し、通算の日数にする */
 export function readHolidayDate(date: CalendarDate, name: string, prefix = ''): number {
-  assertObject(date, name);
-  assertNumber(date.day, `${prefix}day`);
-  assertCalendarMonth(date, prefix, MIN_YEAR, MAX_YEAR);
-  return toDays(date.year, date.month, date.day);
+  const { year, month, day } = readCalendarDate(date, name, prefix, MIN_YEAR, MAX_YEAR);
+  return toDays(year, month, day);
 }
 
 /** 曜日（0 が日曜）。1970-01-01 は木曜。1970 年より前の負の数でも 0〜6 にする */

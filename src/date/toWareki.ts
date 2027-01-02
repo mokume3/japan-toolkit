@@ -1,3 +1,4 @@
+import { readBooleanOption } from '../_internal/bytes';
 import { assertInteger, assertNumber, assertObject, daysInMonth } from '../_internal/calendar';
 import { formatKanjiNumber } from '../_internal/kanji-number';
 import { ERAS, eraAt } from '../_internal/wareki';
@@ -39,10 +40,7 @@ export function toWareki(date: WarekiDate, options?: ToWarekiOptions): string {
   if (format !== 'name' && format !== 'letter' && format !== 'symbol') {
     throw new TypeError('japan-toolkit: format must be "name", "letter" or "symbol".');
   }
-  const gannen = options?.gannen ?? format !== 'letter';
-  if (typeof gannen !== 'boolean') {
-    throw new TypeError('japan-toolkit: gannen must be a boolean.');
-  }
+  const gannen = readBooleanOption(options?.gannen, 'gannen', format !== 'letter');
 
   assertInteger(year, 'year', 1868, 9999);
   if (month === undefined && day !== undefined) {

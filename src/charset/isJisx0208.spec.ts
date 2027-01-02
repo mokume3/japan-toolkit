@@ -63,4 +63,11 @@ test('control and space', () => {
 test('empty string and type check', () => {
   expect(isJisx0208('')).toBe(true);
   expect(() => isJisx0208(123 as any)).toThrow(/japan-toolkit: expected a string but got number\./);
+  expect(isJisx0208('ABC', { asciiForms: undefined })).toBe(false);
+  expect(isJisx0208('ABC', { asciiForms: null } as never)).toBe(false);
+  for (const asciiForms of ['false', 1, 0, {}]) {
+    expect(() => isJisx0208('ABC', { asciiForms } as never)).toThrow(
+      /japan-toolkit: asciiForms must be a boolean\./,
+    );
+  }
 });

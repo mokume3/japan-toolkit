@@ -81,7 +81,25 @@ test('ageAt は引数の型を調べる', () => {
     new TypeError('japan-toolkit: on.day must be a number but got undefined.'),
   );
   expect(() => ageAt({ ...ok, year: '2000' } as never, ok)).toThrow(TypeError);
+  // year → month → day の順に検査する
+  expect(() => ageAt({ year: '2000', month: 4, day: '1' } as never, ok)).toThrow(
+    /japan-toolkit: birth\.year must be a number/,
+  );
   expect(() => ageAt(ok, ok, { reckoning: 'law' } as never)).toThrow(TypeError);
+});
+
+test('ageAt は日付オブジェクトの各プロパティを 1 度だけ読む', () => {
+  let reads = 0;
+  const birth = {
+    get year() {
+      reads++;
+      return 2000;
+    },
+    month: 4,
+    day: 1,
+  };
+  expect(ageAt(birth, ymd(2020, 4, 1))).toBe(20);
+  expect(reads).toBe(1);
 });
 
 test('ageAt はない日付のとき RangeError を投げる', () => {

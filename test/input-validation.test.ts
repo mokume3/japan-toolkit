@@ -86,7 +86,7 @@ const stringFns: [string, (x: any) => unknown][] = [
 
 describe('バイト列入力の検査', () => {
   for (const [name, fn] of bytesFns) {
-    test(`${name} は文字列・null・undefined・数値で TypeError`, () => {
+    test(`${name} は文字列・null・undefined・数値・一般オブジェクトで TypeError`, () => {
       expect(() => fn('abc')).toThrow(TypeError);
       expect(() => fn('abc')).toThrow(
         /expected bytes .* but got string\. To convert a string, use encodeUtf8\(str\) or stringToCode\(str\)\./,
@@ -94,6 +94,12 @@ describe('バイト列入力の検査', () => {
       expect(() => fn(null)).toThrow(/but got null/);
       expect(() => fn(undefined)).toThrow(/but got undefined/);
       expect(() => fn(123)).toThrow(/but got number/);
+      expect(() => fn(new String('ab'))).toThrow(/expected bytes .* but got string\./);
+      for (const obj of [{}, new Date(), /a/, new Map(), new Set([0x41])]) {
+        expect(() => fn(obj)).toThrow(
+          /japan-toolkit: expected bytes .* but got an object without length\./,
+        );
+      }
     });
   }
 
@@ -105,6 +111,8 @@ describe('バイト列入力の検査', () => {
 
   test('detect の candidates が配列でなければ TypeError', () => {
     expect(() => detect([0x61], 'SJIS' as any)).toThrow(/detect candidates must be an array/);
+    expect(() => detect(null as any, 'SJIS' as any)).toThrow(/detect candidates must be an array/);
+    expect(() => detect(null as any, null as any)).toThrow(/detect candidates must be an array/);
     expect(detect([0x61], ['ASCII'])).toBe('ASCII');
   });
 
@@ -126,10 +134,12 @@ describe('バイト列入力の検査', () => {
     },
   );
 
-  test('Uint8Array と配列は従来どおり、他の TypedArray は要素ごと', () => {
+  test('Uint8Array と配列は従来どおり、他の TypedArray と配列風オブジェクトは要素ごと', () => {
     expect(decodeUtf8(new Uint8Array([0x61]))).toBe('a');
     expect(decodeUtf8(new Uint16Array([0x61, 0x62]))).toBe('ab');
     expect(decodeUtf8([0x61, 0x62])).toBe('ab');
+    expect(decodeUtf8({ length: 2, 0: 0x41, 1: 0x42 })).toBe('AB');
+    expect(urlEncode({ length: 2, 0: 0x41, 1: 0x42 })).toBe('AB');
   });
 });
 

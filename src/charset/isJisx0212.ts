@@ -1,4 +1,4 @@
-import { assertString } from '../_internal/bytes';
+import { assertString, readBooleanOption } from '../_internal/bytes';
 import { addToBitset, createBmpBitset, matchesAll } from '../_internal/charset/bitset';
 import { JISX0212_EXTRA } from '../_internal/charset/generated/jis-charsets';
 import { jis0212DecodeTable } from '../_internal/tables/views-0212';
@@ -15,7 +15,7 @@ let cache: Uint8Array | undefined;
  * @param options - オプション
  * @param options.asciiForms - `true` のとき、ASCII の範囲の形（`~` など）も含める
  * @returns すべての文字が JIS X 0212 に含まれれば `true`（空文字列も `true`）
- * @throws {TypeError} `str` が文字列でないとき
+ * @throws {TypeError} `str` が文字列でないとき、`options.asciiForms` が真偽値でないとき
  *
  * @example
  * isJisx0212('～'); // true
@@ -24,6 +24,7 @@ let cache: Uint8Array | undefined;
  */
 export function isJisx0212(str: string, options?: JisCharsetOptions): boolean {
   assertString(str);
+  const asciiForms = readBooleanOption(options?.asciiForms, 'asciiForms');
   if (cache === undefined) {
     const table = jis0212DecodeTable();
     const bits = createBmpBitset();
@@ -33,5 +34,5 @@ export function isJisx0212(str: string, options?: JisCharsetOptions): boolean {
     for (const cp of JISX0212_EXTRA) addToBitset(bits, cp);
     cache = bits;
   }
-  return matchesAll(str, cache, !!options?.asciiForms);
+  return matchesAll(str, cache, asciiForms);
 }

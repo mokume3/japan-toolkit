@@ -53,7 +53,13 @@ test('lone surrogates in 0213', () => {
 test('0213 ascii forms follow the option', () => {
   expect(isJisx0213("'")).toBe(false);
   expect(isJisx0213("'", { asciiForms: true })).toBe(true);
+  expect(isJisx0213("'", { asciiForms: null } as never)).toBe(false);
   expect(isJisx0213('～〜＂＇')).toBe(true);
+  for (const asciiForms of ['false', 1, 0]) {
+    expect(() => isJisx0213("'", { asciiForms } as never)).toThrow(
+      /japan-toolkit: asciiForms must be a boolean\./,
+    );
+  }
 });
 
 test('isJisx0213 は並びの 1 単位目がどれも単独でも含まれる（並びを表で外れたときだけ調べる前提）', () => {
